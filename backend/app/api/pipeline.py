@@ -10,7 +10,7 @@ from app.schemas import LeadIn
 
 def handle(lead: LeadIn) -> dict:
     lead_id, outcome = ingest(lead)
-    events.publish("captured", lead_id, outcome=outcome, source=lead.source.value)
+    events.publish("captured", lead_id, outcome=outcome, source=lead.source.value, ext=lead.external_id)
     if outcome == "duplicate_webhook" or lead_id is None:
         return {"lead_id": lead_id, "outcome": outcome}
     try:

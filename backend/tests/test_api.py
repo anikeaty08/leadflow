@@ -76,3 +76,17 @@ def test_simulator_and_meta_handshake(client, monkeypatch):
     monkeypatch.setenv("WEBHOOK_SHARED_SECRET", "change-me"); get_settings.cache_clear()
     r = client.post("/api/simulate", json={"source": "website", "payload": web_form("s1", "need a website, budget 1 lakh", email="s@s.co")})
     assert r.status_code == 202 and client.post("/api/simulate", json={"source": "fax", "payload": {}}).status_code == 422
+
+
+def test_simulator_is_rate_limited_per_visitor():
+    from fastapi.testclient import TestClient
+    from app.api import ratelimit
+    from app.main import create_app
+    ratelimit._hits.clear()
+    c = TestClient(create_app())
+    body = {"source": "website", "payload": {"submission_id": "rl", "message": "hello there friend", "email": "rl@x.io"}}
+    codes = [c.post("/api/simulate", json={**body, "payload": {**body["payload"], "submission_id": f"rl{i}"}},
+                    headers={"x-forwarded-for": "9.9.9.9"}).status_code for i in range(14)]
+    assert codes[:12] == [202] * 12 and codes[12:] == [429, 429]
+    assert c.post("/api/simulate", json=body, headers={"x-forwarded-for": "8.8.8.8"}).status_code == 202   # others unaffected
+    ratelimit._hits.clear()

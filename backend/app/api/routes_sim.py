@@ -1,10 +1,10 @@
 """Simulator: replay sample payloads through the same pipeline real webhooks use."""
 import os
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from pydantic import BaseModel
 
-from app.api import pipeline
+from app.api import pipeline, ratelimit
 from app.channels import from_instagram, from_telegram, from_website
 from app.channels.contacts import PayloadError
 
@@ -17,7 +17,8 @@ class Sim(BaseModel):
 
 
 @router.post("", status_code=202)
-def simulate(sim: Sim, bg: BackgroundTasks):
+def simulate(sim: Sim, bg: BackgroundTasks, request: Request):
+    ratelimit.check(request)
     if os.getenv("ALLOW_SIMULATOR", "1") != "1":
         raise HTTPException(403, "simulator disabled")
     try:

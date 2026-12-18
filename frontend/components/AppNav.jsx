@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { API } from "@/lib/api";
 
-const LINKS = [["/dashboard", "Dashboard"], ["/leads", "Leads"], ["/pipeline", "Pipeline"], ["/review", "Review"], ["/simulator", "Test console"], ["/eval", "Evaluation"]];
+const LINKS = [["/dashboard", "Dashboard"], ["/leads", "Leads"], ["/pipeline", "Pipeline"], ["/review", "Review"], ["/simulator", "Live demo"], ["/eval", "Evaluation"]];
 
 export default function AppNav() {
   const path = usePathname();

@@ -44,7 +44,7 @@ export default function Landing() {
             <h1 className="display hero-in" style={{ marginTop: "1.2rem" }}>Every lead answered <span className="serif">before it goes cold.</span></h1>
             <p className="muted hero-in" style={{ fontSize: "1.15rem", maxWidth: 520, margin: "1.2rem 0 1.8rem" }}>Leadflow reads every Instagram and website enquiry, scores it Hot, Warm or Cold, and replies or books a meeting. Anything sensitive or uncertain goes straight to a person.</p>
             <div className="hero-in" style={{ display: "flex", gap: ".8rem", flexWrap: "wrap" }}>
-              <Link href="/dashboard" className="btn">Try the demo →</Link><a href="#how" className="btn ghost">See how it works</a>
+              <Link href="/simulator" className="btn">Try the demo →</Link><a href="#how" className="btn ghost">See how it works</a>
             </div>
             <p className="faint hero-in" style={{ marginTop: "1rem", fontSize: ".85rem" }}>No sign-up, no login. The demo opens straight away.</p>
           </div>
@@ -75,7 +75,7 @@ export default function Landing() {
           <h2 className="display reveal" style={{ fontSize: "clamp(2rem,4vw,3.2rem)", margin: ".4rem 0 .6rem" }}>Watch it decide, <span className="serif">live.</span></h2>
           <p className="muted reveal" style={{ maxWidth: 600, marginBottom: "1.4rem" }}>Three real cases from the evaluation, replayed through the agent graph. Open the demo to send your own message and watch the same graph light up.</p>
           <div className="reveal"><DemoLoop /></div>
-          <div className="reveal" style={{ marginTop: "1.2rem" }}><Link href="/dashboard" className="btn">Open the live demo →</Link></div>
+          <div className="reveal" style={{ marginTop: "1.2rem" }}><Link href="/simulator" className="btn">Open the live demo →</Link></div>
         </section>
 
         <section id="safety" style={{ paddingTop: "6rem" }}>
@@ -88,7 +88,7 @@ export default function Landing() {
 
         <section className="band reveal" style={{ margin: "6rem 0 0", padding: "2.6rem", flexDirection: "column", alignItems: "flex-start" }}>
           <div className="v" style={{ fontSize: "2.2rem", letterSpacing: "-.03em" }}>See it with your own message.</div>
-          <Link href="/dashboard" className="btn" style={{ background: "#fff", color: "#000", borderColor: "#fff" }}>Try the demo →</Link>
+          <Link href="/simulator" className="btn" style={{ background: "#fff", color: "#000", borderColor: "#fff" }}>Try the demo →</Link>
         </section>
       </main>
     </div>
