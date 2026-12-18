@@ -90,3 +90,21 @@ def test_simulator_is_rate_limited_per_visitor():
     assert codes[:12] == [202] * 12 and codes[12:] == [429, 429]
     assert c.post("/api/simulate", json=body, headers={"x-forwarded-for": "8.8.8.8"}).status_code == 202   # others unaffected
     ratelimit._hits.clear()
+
+
+def test_human_can_reply_to_a_handed_over_lead_but_not_an_opted_out_one():
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+    c = TestClient(create_app())
+    body = {"submission_id": "hr1", "message": "If you don't respond today my lawyer will send a legal notice.",
+            "name": "Litig Sharma", "email": "litig@mail.com"}
+    c.post("/webhooks/website", json=body)
+    lead = c.get("/api/leads").json()[0]
+    assert lead["status"] == "handed_over"
+    ok = c.post(f"/api/leads/{lead['id']}/reply", json={"text": "Hi, this is Sam from the team. I'm sorry about the delay: can I call you today?"})
+    assert ok.status_code == 200
+    thread = c.get(f"/api/leads/{lead['id']}").json()["outbox"]
+    assert thread[-1]["template"] == "human_reply" and "Sam" in thread[-1]["body"]
+    # an opted-out contact can never be messaged, even by a person
+    c.post("/webhooks/website", json={"submission_id": "hr2", "message": "STOP", "name": "Litig Sharma", "email": "litig@mail.com"})
+    assert c.post(f"/api/leads/{lead['id']}/reply", json={"text": "one more thing"}).status_code == 409
