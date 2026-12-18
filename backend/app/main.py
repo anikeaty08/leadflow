@@ -28,7 +28,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Leadflow", version="1.0", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=[get_settings().frontend_origin, "http://localhost:3000"],
                        allow_methods=["*"], allow_headers=["*"])
-    for r in (routes_webhooks.router, routes_leads.router, routes_review.router, routes_sim.router):
+    for r in (routes_webhooks.router, routes_leads.router, routes_review.router, routes_review.leads_router, routes_sim.router):
         app.include_router(r)
 
     @app.get("/health")

@@ -1,12 +1,13 @@
 """Human review inbox. Decisions are stored as labelled outcomes (feedback loop for the rubric)."""
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
-from sqlalchemy import select
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
 
 from app.api.serializers import lead_out
 from app.crm.activity import audit, log_event
 from app.crm.db import session
-from app.crm.models import Contact, HumanReview, Lead, now
+from app.crm.models import Contact, HumanReview, Lead, OutboxMessage, now
+from app.delivery import outbox
 
 router = APIRouter(prefix="/api/reviews", tags=["review"])
 
@@ -44,3 +45,28 @@ def decide(review_id: str, d: Decision):
         log_event(s, l.id, "human_decision", ai_tier=l.tier, human_tier=d.tier, by=d.decided_by)
         audit(s, l.id, "human_review", decision=f"human={d.tier} ai={l.tier}", action="outcome recorded")
         return {"ok": True, "ai_tier": l.tier, "human_tier": d.tier}
+
+
+class HumanReply(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
+    by: str = "reviewer"
+
+
+leads_router = APIRouter(prefix="/api/leads", tags=["review"])
+
+
+@leads_router.post("/{lead_id}/reply")
+def human_reply(lead_id: str, r: HumanReply):
+    """A person answers the lead directly. The text is written by the person, sent on the lead's own channel,
+    and still passes the outbox (never to an opted-out contact, logged and retried like any message)."""
+    with session() as s:
+        lead = s.get(Lead, lead_id)
+        if not lead:
+            raise HTTPException(404, "lead not found")
+        step = 1 + s.scalar(select(func.count()).select_from(OutboxMessage).where(OutboxMessage.lead_id == lead_id))
+    result = outbox.deliver(lead_id, "human_reply", r.text.strip(), step=step, counts=False)
+    with session() as s:
+        audit(s, lead_id, "human_reply", decision=result, action=f"by={r.by}")
+    if result != "sent":
+        raise HTTPException(409, f"message not sent: {result}")
+    return {"ok": True}
