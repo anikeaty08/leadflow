@@ -47,8 +47,10 @@ Without `OPENAI_API_KEY` (or with `LLM_MODE=off`) everything runs on the rule-ba
 
 ```bash
 cd backend && python -m pytest -q                 # 61 tests, no network
-python -m eval.run --model gpt-5.6-luna --prompt v2 --out eval/results/gpt-5.6-luna-v2.json
-python -m eval.report                             # readable report from the JSON results
+# from the repo root (uses the backend venv)
+python eval/run.py --model gpt-5.6-luna --prompt v2 --out eval/runs/luna-v2.json
+python eval/run.py --offline --out eval/runs/rules.json     # rule extractor only, no API calls
+python eval/report.py --headline gpt-5.6-luna-v2             # rebuilds eval/REPORT.md and eval/results/ from eval/runs/
 ```
 
 ## Evaluation
