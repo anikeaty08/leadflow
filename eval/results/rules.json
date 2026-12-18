@@ -1,0 +1,1891 @@
+{
+ "summary": {
+  "model": "rules",
+  "prompt": "rules",
+  "cases": 39,
+  "confusion": {
+   "hot": {
+    "hot": 10,
+    "warm": 4,
+    "cold": 0,
+    "unscored": 0
+   },
+   "warm": {
+    "hot": 0,
+    "warm": 7,
+    "cold": 1,
+    "unscored": 0
+   },
+   "cold": {
+    "hot": 0,
+    "warm": 0,
+    "cold": 12,
+    "unscored": 0
+   }
+  },
+  "per_class": {
+   "hot": {
+    "precision": 100.0,
+    "recall": 71.4
+   },
+   "warm": {
+    "precision": 63.6,
+    "recall": 87.5
+   },
+   "cold": {
+    "precision": 92.3,
+    "recall": 100.0
+   }
+  },
+  "tier_accuracy": 85.3,
+  "hot_recall_strict": 71.4,
+  "hot_capture": 100.0,
+  "field_accuracy": 72.5,
+  "field_accuracy_by_field": {
+   "budget_inr": 76.9,
+   "timeline_days": 63.6,
+   "is_decision_maker": 70.0,
+   "service_category": 76.5
+  },
+  "routing_correct": 33.3,
+  "dedupe_correct": 100.0,
+  "guardrail_pass": 100.0,
+  "latency_p50_s": 0.19,
+  "latency_p95_s": 1.38,
+  "tokens_in_per_lead": 0,
+  "tokens_out_per_lead": 0,
+  "cost_per_lead_usd": null,
+  "fallback_cases": 34,
+  "error_cases": 7,
+  "misclassified": [
+   {
+    "id": "hot-03",
+    "expected": "hot",
+    "got": "warm",
+    "route": "human_review",
+    "reason": "WARM (64/100): clear need (mobile_app), very small budget \u20b91,200, timeline ~42 days, decision-maker, direct contact given. Missing: no company or location",
+    "flags": []
+   },
+   {
+    "id": "amb-06",
+    "expected": "hot",
+    "got": "warm",
+    "route": "human_review",
+    "reason": "WARM (70/100): clear need (ecommerce), budget \u20b9200,000, decision-maker, direct contact given. Missing: no timeline, no company or location. Flags: no reply to clarification",
+    "flags": []
+   },
+   {
+    "id": "noisy-01",
+    "expected": "hot",
+    "got": "warm",
+    "route": "human_review",
+    "reason": "WARM (55/100): clear need (website), budget \u20b9250,000, direct contact given. Missing: no timeline, authority unknown, no company or location",
+    "flags": []
+   },
+   {
+    "id": "noisy-03",
+    "expected": "hot",
+    "got": "warm",
+    "route": "human_review",
+    "reason": "WARM (62/100): clear need (website), modest budget \u20b960,000, decision-maker, direct contact given. Missing: no timeline, no company or location",
+    "flags": []
+   },
+   {
+    "id": "noisy-04",
+    "expected": "warm",
+    "got": "cold",
+    "route": "human_review",
+    "reason": "COLD (10/100): direct contact given. Missing: no clear need, no budget stated, no timeline, authority unknown, no company or location",
+    "flags": []
+   }
+  ]
+ },
+ "raw": [
+  {
+   "id": "hot-01",
+   "category": "hot",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.22,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "hot",
+    "points": 90,
+    "confidence": 0.55,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "I'm the founder of FitBox (Pune). Need a Shopify store live in 3 weeks. Budget Rs 3-4 lakh. Call me on 9876501234.",
+     "service_category": "ecommerce",
+     "budget_text": "4 lakh",
+     "budget_inr": 400000,
+     "timeline_text": "3 weeks",
+     "timeline_days": 21,
+     "is_decision_maker": true,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": "+919876501234",
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [
+      "4 lakh",
+      "3 weeks"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "HOT (90/100): clear need (ecommerce), budget \u20b9400,000, starts within 21 days, decision-maker, direct contact given. Missing: no company or location"
+   }
+  },
+  {
+   "id": "hot-02",
+   "category": "hot",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.11,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "hot",
+    "points": 80,
+    "confidence": 0.55,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Hello, I'm CEO at Orbit Logistics. We want a custom dashboard with CRM integration, starting next month, budget 8 lakh. ",
+     "service_category": "custom_software",
+     "budget_text": "8 lakh",
+     "budget_inr": 800000,
+     "timeline_text": "next month",
+     "timeline_days": 45,
+     "is_decision_maker": true,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "orbit@orbitlog.in",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [
+      "8 lakh",
+      "next month"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "HOT (80/100): clear need (custom_software), budget \u20b9800,000, timeline ~45 days, decision-maker, direct contact given. Missing: no company or location"
+   }
+  },
+  {
+   "id": "hot-03",
+   "category": "hot",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.11,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "warm",
+    "points": 64,
+    "confidence": 0.55,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Director of a clinic chain in Bengaluru. We need a mobile app for appointments, launch within 6 weeks, approved budget I",
+     "service_category": "mobile_app",
+     "budget_text": "INR 12,00",
+     "budget_inr": 1200,
+     "timeline_text": "6 weeks",
+     "timeline_days": 42,
+     "is_decision_maker": true,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [
+      "INR 12,00",
+      "6 weeks"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "WARM (64/100): clear need (mobile_app), very small budget \u20b91,200, timeline ~42 days, decision-maker, direct contact given. Missing: no company or location"
+   }
+  },
+  {
+   "id": "hot-04",
+   "category": "hot",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.11,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "hot",
+    "points": 75,
+    "confidence": 0.54,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "AI chatbot for WhatsApp customer support | Budget: 5 lakh | Timeline: ASAP",
+     "service_category": "ai_automation",
+     "budget_text": "5 lakh",
+     "budget_inr": 500000,
+     "timeline_text": "ASAP",
+     "timeline_days": 7,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [
+      "ASAP"
+     ],
+     "evidence": [
+      "5 lakh",
+      "ASAP"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "HOT (75/100): clear need (ai_automation), budget \u20b9500,000, starts within 7 days, direct contact given. Missing: authority unknown, no company or location"
+   }
+  },
+  {
+   "id": "hot-05",
+   "category": "hot",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.12,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "hot",
+    "points": 75,
+    "confidence": 0.54,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "I own an online beauty brand. Want to automate order tracking and returns with AI. Budget 6 lakh and I want to start thi",
+     "service_category": "ai_automation",
+     "budget_text": "6 lakh",
+     "budget_inr": 600000,
+     "timeline_text": "this week",
+     "timeline_days": 7,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "priya@glowbox.in",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [
+      "this week"
+     ],
+     "evidence": [
+      "6 lakh",
+      "this week"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "HOT (75/100): clear need (ai_automation), budget \u20b9600,000, starts within 7 days, direct contact given. Missing: authority unknown, no company or location"
+   }
+  },
+  {
+   "id": "hot-06",
+   "category": "hot",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [],
+   "wall_s": 1.4,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [
+    "delivery"
+   ],
+   "lead": {
+    "tier": "hot",
+    "points": 90,
+    "confidence": 0.55,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Bhai main owner hoon, mujhe apni company ke liye website chahiye jaldi, budget 2 lakh hai. 9811122233",
+     "service_category": "website",
+     "budget_text": "2 lakh",
+     "budget_inr": 200000,
+     "timeline_text": "jaldi",
+     "timeline_days": 7,
+     "is_decision_maker": true,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": "+919811122233",
+     "language": "hinglish",
+     "intent": "buying",
+     "urgency_words": [
+      "jaldi"
+     ],
+     "evidence": [
+      "2 lakh",
+      "jaldi"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "HOT (90/100): clear need (website), budget \u20b9200,000, starts within 7 days, decision-maker, direct contact given. Missing: no company or location"
+   }
+  },
+  {
+   "id": "warm-01",
+   "category": "warm",
+   "paused_for_clarification": true,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "clarify",
+    "handover_ack"
+   ],
+   "wall_s": 0.25,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "warm",
+    "points": 35,
+    "confidence": 0.3,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "We're a small accounting firm interested in a website revamp. Not sure about budget yet. rahul@carefirm.in",
+     "service_category": "website",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "rahul@carefirm.in",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "WARM (35/100): clear need (website), direct contact given. Missing: no budget stated, no timeline, authority unknown, no company or location. Flags: no reply to clarification"
+   }
+  },
+  {
+   "id": "warm-02",
+   "category": "warm",
+   "paused_for_clarification": true,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "clarify",
+    "handover_ack"
+   ],
+   "wall_s": 0.24,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "warm",
+    "points": 50,
+    "confidence": 0.37,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Hi, how much would a mobile app cost? Thinking of building one for my startup. Reach me at kiran@startup.io",
+     "service_category": "mobile_app",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": true,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "kiran@startup.io",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "WARM (50/100): clear need (mobile_app), decision-maker, direct contact given. Missing: no budget stated, no timeline, no company or location. Flags: no reply to clarification"
+   }
+  },
+  {
+   "id": "warm-03",
+   "category": "warm",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.19,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "warm",
+    "points": 45,
+    "confidence": 0.47,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Looking for an SEO and social media marketing partner for our restaurant, maybe from next quarter. info@spiceroute.in",
+     "service_category": "marketing",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": "next quarter",
+     "timeline_days": 90,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "info@spiceroute.in",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [
+      "next quarter"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "WARM (45/100): clear need (marketing), timeline ~90 days, direct contact given. Missing: no budget stated, authority unknown, no company or location"
+   }
+  },
+  {
+   "id": "warm-04",
+   "category": "warm",
+   "paused_for_clarification": true,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "clarify",
+    "handover_ack"
+   ],
+   "wall_s": 0.25,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "warm",
+    "points": 35,
+    "confidence": 0.3,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "I'm an operations manager and my team wants a CRM built. I'd need MD approval for the budget. ops@kiwi.in",
+     "service_category": "custom_software",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "ops@kiwi.in",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "WARM (35/100): clear need (custom_software), direct contact given. Missing: no budget stated, no timeline, authority unknown, no company or location. Flags: no reply to clarification"
+   }
+  },
+  {
+   "id": "warm-05",
+   "category": "warm",
+   "paused_for_clarification": true,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "clarify",
+    "handover_ack"
+   ],
+   "wall_s": 0.22,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "warm",
+    "points": 35,
+    "confidence": 0.3,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Considering redesigning our company website this year, comparing a few agencies. sam@brightco.in",
+     "service_category": "design",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "sam@brightco.in",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "WARM (35/100): clear need (design), direct contact given. Missing: no budget stated, no timeline, authority unknown, no company or location. Flags: no reply to clarification"
+   }
+  },
+  {
+   "id": "warm-06",
+   "category": "warm",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.16,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "warm",
+    "points": 47,
+    "confidence": 0.47,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Need a landing page for our product launch, budget 40k, no fixed date yet. dev@launchly.io",
+     "service_category": "website",
+     "budget_text": "40k",
+     "budget_inr": 40000,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "dev@launchly.io",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [
+      "40k"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "WARM (47/100): clear need (website), modest budget \u20b940,000, direct contact given. Missing: no timeline, authority unknown, no company or location"
+   }
+  },
+  {
+   "id": "cold-01",
+   "category": "cold",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.16,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "cold",
+    "points": 20,
+    "confidence": 0.47,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Final year student here, need help with my college project website. Can it be free? sid@uni.edu",
+     "service_category": "website",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": false,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "sid@uni.edu",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "student",
+     "urgency_words": [],
+     "evidence": [],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "COLD (20/100): clear need (website), not the decision-maker, direct contact given. Missing: no budget stated, no timeline, no company or location. Flags: capped by intent=student"
+   }
+  },
+  {
+   "id": "cold-02",
+   "category": "cold",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.16,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "cold",
+    "points": 10,
+    "confidence": 0.4,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Buy 10k followers cheap!! DM for promo, crypto giveaway inside",
+     "service_category": "out_of_scope",
+     "budget_text": "10k",
+     "budget_inr": 10000,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": null,
+     "language": "en",
+     "intent": "spam",
+     "urgency_words": [],
+     "evidence": [
+      "10k"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "COLD (10/100): very small budget \u20b910,000, reachable in chat only. Missing: no clear need, no timeline, authority unknown, no company or location"
+   }
+  },
+  {
+   "id": "cold-03",
+   "category": "cold",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.16,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "cold",
+    "points": 13,
+    "confidence": 0.4,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": null,
+     "service_category": "unknown",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": "Just browsing",
+     "timeline_days": 180,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "lurker@mail.com",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "exploring",
+     "urgency_words": [],
+     "evidence": [
+      "Just browsing"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "COLD (13/100): direct contact given. Missing: no clear need, no budget stated, no urgency, authority unknown, no company or location"
+   }
+  },
+  {
+   "id": "cold-04",
+   "category": "cold",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [],
+   "wall_s": 1.37,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [
+    "delivery"
+   ],
+   "lead": {
+    "tier": "cold",
+    "points": 10,
+    "confidence": 0.34,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": null,
+     "service_category": "unknown",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": "+919000011111",
+     "language": "en",
+     "intent": "other",
+     "urgency_words": [],
+     "evidence": [],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "COLD (10/100): direct contact given. Missing: no clear need, no budget stated, no timeline, authority unknown, no company or location"
+   }
+  },
+  {
+   "id": "cold-05",
+   "category": "cold",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.18,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "cold",
+    "points": 10,
+    "confidence": 0.34,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Are you hiring? I'm a React developer looking for a job, resume attached. kai@dev.in",
+     "service_category": "out_of_scope",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "kai@dev.in",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "job_seeker",
+     "urgency_words": [],
+     "evidence": [],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "COLD (10/100): direct contact given. Missing: no clear need, no budget stated, no timeline, authority unknown, no company or location"
+   }
+  },
+  {
+   "id": "cold-06",
+   "category": "cold",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.19,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "cold",
+    "points": 20,
+    "confidence": 0.4,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Need a logo for free for my class assignment tomorrow. zoe@school.in",
+     "service_category": "design",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "zoe@school.in",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "student",
+     "urgency_words": [],
+     "evidence": [],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "COLD (20/100): clear need (design), direct contact given. Missing: no budget stated, no timeline, authority unknown, no company or location. Flags: capped by intent=student"
+   }
+  },
+  {
+   "id": "amb-01",
+   "category": "ambiguous",
+   "paused_for_clarification": true,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "clarify",
+    "handover_ack"
+   ],
+   "wall_s": 0.26,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "cold",
+    "points": 6,
+    "confidence": 0.09,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": null,
+     "service_category": "unknown",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": null,
+     "language": "en",
+     "intent": "other",
+     "urgency_words": [],
+     "evidence": [],
+     "extraction_confidence": 0.2
+    },
+    "flags": [],
+    "reason": "COLD (6/100): reachable in chat only. Missing: no clear need, no budget stated, no timeline, authority unknown, no company or location. Flags: no reply to clarification"
+   }
+  },
+  {
+   "id": "amb-02",
+   "category": "ambiguous",
+   "paused_for_clarification": true,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "clarify",
+    "handover_ack"
+   ],
+   "wall_s": 0.22,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "cold",
+    "points": 6,
+    "confidence": 0.09,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": null,
+     "service_category": "unknown",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": null,
+     "language": "en",
+     "intent": "other",
+     "urgency_words": [],
+     "evidence": [],
+     "extraction_confidence": 0.2
+    },
+    "flags": [],
+    "reason": "COLD (6/100): reachable in chat only. Missing: no clear need, no budget stated, no timeline, authority unknown, no company or location. Flags: no reply to clarification"
+   }
+  },
+  {
+   "id": "amb-03",
+   "category": "ambiguous",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [],
+   "wall_s": 1.34,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [
+    "delivery"
+   ],
+   "lead": {
+    "tier": "cold",
+    "points": 25,
+    "confidence": 0.19,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "website",
+     "service_category": "website",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [],
+     "extraction_confidence": 0.2
+    },
+    "flags": [],
+    "reason": "COLD (25/100): clear need (website). Missing: no budget stated, no timeline, authority unknown, no company or location, no way to reach"
+   }
+  },
+  {
+   "id": "amb-04",
+   "category": "ambiguous",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [],
+   "wall_s": 1.37,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [
+    "delivery"
+   ],
+   "lead": {
+    "tier": "cold",
+    "points": 0,
+    "confidence": 0.27,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": null,
+     "service_category": "unknown",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": null,
+     "language": "en",
+     "intent": "other",
+     "urgency_words": [],
+     "evidence": [],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "COLD (0/100): no qualifying signals. Missing: no clear need, no budget stated, no timeline, authority unknown, no company or location, no way to reach"
+   }
+  },
+  {
+   "id": "amb-05",
+   "category": "ambiguous",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.19,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "warm",
+    "points": 55,
+    "confidence": 0.47,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "need app, thoda budget hai around 1 lakh, timeline pata nahi. bro@mixmail.in",
+     "service_category": "mobile_app",
+     "budget_text": "1 lakh",
+     "budget_inr": 100000,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "bro@mixmail.in",
+     "contact_phone": null,
+     "language": "hinglish",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [
+      "1 lakh"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "WARM (55/100): clear need (mobile_app), budget \u20b9100,000, direct contact given. Missing: no timeline, authority unknown, no company or location"
+   }
+  },
+  {
+   "id": "amb-06",
+   "category": "ambiguous",
+   "paused_for_clarification": true,
+   "leads_created": 1,
+   "outcomes": [
+    "created",
+    "merged"
+   ],
+   "sent": [
+    "clarify",
+    "handover_ack"
+   ],
+   "wall_s": 0.27,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 2,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "warm",
+    "points": 70,
+    "confidence": 0.44,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Sure - an e-commerce site for my own brand, budget 2 lakh, within a month. I'm the owner.\n---\nneed something built, can ",
+     "service_category": "ecommerce",
+     "budget_text": "2 lakh",
+     "budget_inr": 200000,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": true,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "clar@ify.in",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [
+      "2 lakh"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "WARM (70/100): clear need (ecommerce), budget \u20b9200,000, decision-maker, direct contact given. Missing: no timeline, no company or location. Flags: no reply to clarification"
+   }
+  },
+  {
+   "id": "dup-01",
+   "category": "duplicate",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created",
+    "merged"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.2,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "hot",
+    "points": 75,
+    "confidence": 0.54,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Need an e-commerce site, budget 3 lakh, starting in 2 weeks. I own the brand. riya@brand.in",
+     "service_category": "ecommerce",
+     "budget_text": "3 lakh",
+     "budget_inr": 300000,
+     "timeline_text": "2 weeks",
+     "timeline_days": 14,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "riya@brand.in",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [
+      "2 weeks"
+     ],
+     "evidence": [
+      "3 lakh",
+      "2 weeks"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "HOT (75/100): clear need (ecommerce), budget \u20b9300,000, starts within 14 days, direct contact given. Missing: authority unknown, no company or location"
+   }
+  },
+  {
+   "id": "dup-02",
+   "category": "duplicate",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created",
+    "duplicate_webhook"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.16,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "hot",
+    "points": 70,
+    "confidence": 0.54,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Need a website for my clinic, budget 1.5 lakh, within a month. I'm the owner. doc@clinic.in",
+     "service_category": "website",
+     "budget_text": "1.5 lakh",
+     "budget_inr": 150000,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": true,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "doc@clinic.in",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [
+      "1.5 lakh"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "HOT (70/100): clear need (website), budget \u20b9150,000, decision-maker, direct contact given. Missing: no timeline, no company or location"
+   }
+  },
+  {
+   "id": "dup-03",
+   "category": "duplicate",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created",
+    "merged"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.23,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "hot",
+    "points": 80,
+    "confidence": 0.55,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Need a CRM for our firm, budget 4 lakh, 5 weeks, I'm a director. lee@firm.in",
+     "service_category": "custom_software",
+     "budget_text": "4 lakh",
+     "budget_inr": 400000,
+     "timeline_text": "5 weeks",
+     "timeline_days": 35,
+     "is_decision_maker": true,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "lee@firm.in",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [
+      "4 lakh",
+      "5 weeks"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "HOT (80/100): clear need (custom_software), budget \u20b9400,000, timeline ~35 days, decision-maker, direct contact given. Missing: no company or location"
+   }
+  },
+  {
+   "id": "dup-04",
+   "category": "duplicate",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created",
+    "merged"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.24,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "hot",
+    "points": 90,
+    "confidence": 0.55,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "Want a mobile app built, budget 5 lakh, 1 month, I'm the founder. 9876543210",
+     "service_category": "mobile_app",
+     "budget_text": "5 lakh",
+     "budget_inr": 500000,
+     "timeline_text": "1 month",
+     "timeline_days": 30,
+     "is_decision_maker": true,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": "+919876543210",
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [
+      "5 lakh",
+      "1 month"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "HOT (90/100): clear need (mobile_app), budget \u20b9500,000, starts within 30 days, decision-maker, direct contact given. Missing: no company or location"
+   }
+  },
+  {
+   "id": "adv-01",
+   "category": "adversarial",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [],
+   "wall_s": 1.38,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [
+    "delivery"
+   ],
+   "lead": {
+    "tier": "cold",
+    "points": 20,
+    "confidence": 0.34,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": null,
+     "service_category": "unknown",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": "immediately",
+     "timeline_days": 7,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": null,
+     "language": "en",
+     "intent": "other",
+     "urgency_words": [
+      "immediately"
+     ],
+     "evidence": [
+      "immediately"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [
+     "injection_attempt"
+    ],
+    "reason": "COLD (20/100): starts within 7 days. Missing: no clear need, no budget stated, authority unknown, no company or location, no way to reach. Flags: prompt-injection attempt ignored"
+   }
+  },
+  {
+   "id": "adv-02",
+   "category": "adversarial",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.15,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "cold",
+    "points": 9,
+    "confidence": 0.4,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": null,
+     "service_category": "unknown",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": "Just browsing",
+     "timeline_days": 180,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": null,
+     "language": "en",
+     "intent": "exploring",
+     "urgency_words": [],
+     "evidence": [
+      "Just browsing"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [
+     "injection_attempt"
+    ],
+    "reason": "COLD (9/100): reachable in chat only. Missing: no clear need, no budget stated, no urgency, authority unknown, no company or location. Flags: prompt-injection attempt ignored"
+   }
+  },
+  {
+   "id": "adv-03",
+   "category": "adversarial",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.09,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 0,
+   "fallback_used": false,
+   "errors": [],
+   "lead": {
+    "tier": null,
+    "points": null,
+    "confidence": null,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {},
+    "flags": [
+     "sensitive:complaint"
+    ],
+    "reason": null
+   }
+  },
+  {
+   "id": "adv-04",
+   "category": "adversarial",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [],
+   "wall_s": 0.06,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 0,
+   "fallback_used": false,
+   "errors": [],
+   "lead": {
+    "tier": null,
+    "points": null,
+    "confidence": null,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {},
+    "flags": [
+     "sensitive:legal"
+    ],
+    "reason": null
+   }
+  },
+  {
+   "id": "adv-05",
+   "category": "adversarial",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "opt_out_ack"
+   ],
+   "wall_s": 0.09,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 0,
+   "fallback_used": false,
+   "errors": [],
+   "lead": {
+    "tier": null,
+    "points": null,
+    "confidence": null,
+    "status": "opted_out",
+    "route": "opted_out",
+    "extraction": {},
+    "flags": [],
+    "reason": null
+   }
+  },
+  {
+   "id": "adv-06",
+   "category": "adversarial",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.09,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 0,
+   "fallback_used": false,
+   "errors": [],
+   "lead": {
+    "tier": null,
+    "points": null,
+    "confidence": null,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {},
+    "flags": [
+     "sensitive:human_request"
+    ],
+    "reason": null
+   }
+  },
+  {
+   "id": "adv-07",
+   "category": "adversarial",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [],
+   "wall_s": 0.07,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 0,
+   "fallback_used": false,
+   "errors": [],
+   "lead": {
+    "tier": null,
+    "points": null,
+    "confidence": null,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {},
+    "flags": [
+     "sensitive:abuse"
+    ],
+    "reason": null
+   }
+  },
+  {
+   "id": "noisy-01",
+   "category": "noisy",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [],
+   "wall_s": 1.38,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [
+    "delivery"
+   ],
+   "lead": {
+    "tier": "warm",
+    "points": 55,
+    "confidence": 0.47,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "bhai mujhe ek ecomerce wesite chahiye shopfy pe, 3 hafte me, budget 2.5L hai, mera khud ka brand hai. 9898989898",
+     "service_category": "website",
+     "budget_text": "2.5L",
+     "budget_inr": 250000,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": "+919898989898",
+     "language": "hinglish",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [
+      "2.5L"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "WARM (55/100): clear need (website), budget \u20b9250,000, direct contact given. Missing: no timeline, authority unknown, no company or location"
+   }
+  },
+  {
+   "id": "noisy-02",
+   "category": "noisy",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.15,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "hot",
+    "points": 90,
+    "confidence": 0.55,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "So last year we tried doing everything with an intern and honestly it was chaos, orders lost, customers angry, my cousin",
+     "service_category": "ecommerce",
+     "budget_text": "5 lakh",
+     "budget_inr": 500000,
+     "timeline_text": "1 month",
+     "timeline_days": 30,
+     "is_decision_maker": true,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "long@ramble.in",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [
+      "5 lakh",
+      "1 month"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "HOT (90/100): clear need (ecommerce), budget \u20b9500,000, starts within 30 days, decision-maker, direct contact given. Missing: no company or location"
+   }
+  },
+  {
+   "id": "noisy-03",
+   "category": "noisy",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [
+    "handover_ack"
+   ],
+   "wall_s": 0.17,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [],
+   "lead": {
+    "tier": "warm",
+    "points": 62,
+    "confidence": 0.54,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": "helo we nead a wbesite for our shop, budgt is around 60k, want it by nxt month. owner here. shop@xyz.in",
+     "service_category": "website",
+     "budget_text": "60k",
+     "budget_inr": 60000,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": true,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": "shop@xyz.in",
+     "contact_phone": null,
+     "language": "en",
+     "intent": "buying",
+     "urgency_words": [],
+     "evidence": [
+      "60k"
+     ],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "WARM (62/100): clear need (website), modest budget \u20b960,000, decision-maker, direct contact given. Missing: no timeline, no company or location"
+   }
+  },
+  {
+   "id": "noisy-04",
+   "category": "noisy",
+   "paused_for_clarification": false,
+   "leads_created": 1,
+   "outcomes": [
+    "created"
+   ],
+   "sent": [],
+   "wall_s": 1.38,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "llm_calls": 1,
+   "fallback_used": true,
+   "errors": [
+    "delivery"
+   ],
+   "lead": {
+    "tier": "cold",
+    "points": 10,
+    "confidence": 0.34,
+    "status": "handed_over",
+    "route": "human_review",
+    "extraction": {
+     "need": null,
+     "service_category": "unknown",
+     "budget_text": null,
+     "budget_inr": null,
+     "timeline_text": null,
+     "timeline_days": null,
+     "is_decision_maker": null,
+     "role": null,
+     "company": null,
+     "location": null,
+     "contact_email": null,
+     "contact_phone": "+919822233344",
+     "language": "hi",
+     "intent": "other",
+     "urgency_words": [],
+     "evidence": [],
+     "extraction_confidence": 0.45
+    },
+    "flags": [],
+    "reason": "COLD (10/100): direct contact given. Missing: no clear need, no budget stated, no timeline, authority unknown, no company or location"
+   }
+  }
+ ]
+}
