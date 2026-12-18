@@ -42,3 +42,10 @@ def lead_text(s: Session, lead_id: str) -> str:
     msgs = s.scalars(select(InboundMessage).where(InboundMessage.lead_id == lead_id)
                      .order_by(InboundMessage.received_at, InboundMessage.created_at)).all()
     return "\n---\n".join(m.text for m in msgs)
+
+
+def latest_text(s: Session, lead_id: str) -> str:
+    """The most recent thing the lead wrote (opt-out and sensitive checks look at this, not the whole thread)."""
+    m = s.scalars(select(InboundMessage).where(InboundMessage.lead_id == lead_id)
+                  .order_by(InboundMessage.received_at.desc(), InboundMessage.created_at.desc())).first()
+    return m.text if m else ""

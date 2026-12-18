@@ -3,7 +3,7 @@ from app.crm.activity import audit, log_event, transition
 from app.crm.db import session
 from app.crm.models import Lead
 from app.crm import ingest as _ingest  # noqa: F401  (keeps import order explicit)
-from app.crm.activity import lead_text
+from app.crm.activity import latest_text, lead_text
 from app.graph.nodes.common import load
 from app.guards import guard
 from app.schemas import Status
@@ -20,8 +20,12 @@ def guard_node(state):
             audit(s, lid, "guard", decision="noop", action=f"status={lead['status']}")
         return {"route": "noop", "trail": ["guard:noop"]}
     with session() as s:
-        text = lead_text(s, lid)
+        text, latest = lead_text(s, lid), latest_text(s, lid)
     g = guard.check(text)
+    latest_g = guard.check(latest)                 # "STOP" must work no matter how long the thread already is
+    if latest_g.opt_out:
+        g.opt_out = True
+        g.matched = sorted(set(g.matched) | set(latest_g.matched))
     with session() as s:
         row = s.get(Lead, lid)
         flags = set(row.flags or [])
