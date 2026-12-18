@@ -6,7 +6,7 @@ lowers extraction_confidence so fallback leads lean towards human review.
 """
 import re
 
-from app.crm.normalize import _contacts_from_text
+from app.channels.contacts import contacts_from_text
 from app.schemas import Extraction
 
 _CATS = [
@@ -73,7 +73,7 @@ def extract(text: str) -> Extraction:
         intent = "other"
     hinglish = len(re.findall(r"\b(hai|chahiye|kya|mujhe|mera|karna|bhai|jaldi|nahi|ke liye|kitna)\b", low))
     lang = "hi" if re.search(r"[\u0900-\u097F]", t) else "hinglish" if hinglish >= 2 else "en"
-    email, phone = _contacts_from_text(t)
+    email, phone = contacts_from_text(t)
     words = len(t.split())
     return Extraction(
         need=(t[:120] if cat not in ("unknown",) else None), service_category=cat,

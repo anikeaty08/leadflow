@@ -1,8 +1,10 @@
 import pytest
 from sqlalchemy import func, select
 
-from app.crm import normalize as n
-from app.crm import store
+import app.channels as n
+from app.crm.db import session
+from app.crm.ingest import ingest
+from app.crm.models import Contact, InboundMessage, Lead
 from app.crm.pii import mask_text
 from app.crm.status import InvalidTransition, check
 from app.schemas import Source, Status
@@ -39,16 +41,16 @@ def test_website_form_and_bad_payloads():
 def test_dedupe_across_channels_and_idempotency():
     [ig] = n.from_instagram(ig_dm("m1", "hi, need a site. riya@example.com"))
     web = n.from_website(web_form("w1", "Following up my DM", email="riya@example.com", phone="9876543210"))
-    id1, o1 = store.ingest(ig)
-    id2, o2 = store.ingest(web)
-    id3, o3 = store.ingest(web)  # same webhook replayed
+    id1, o1 = ingest(ig)
+    id2, o2 = ingest(web)
+    id3, o3 = ingest(web)  # same webhook replayed
     assert (o1, o2, o3) == ("created", "merged", "duplicate_webhook")
     assert id1 == id2 == id3
-    with store.session() as s:
-        assert s.scalar(select(func.count()).select_from(store.Lead)) == 1
-        assert s.scalar(select(func.count()).select_from(store.InboundMessage)) == 2
-        assert sorted(s.get(store.Lead, id1).sources) == ["instagram", "website"]
-        assert s.get(store.Contact, s.get(store.Lead, id1).contact_id).phone == "+919876543210"
+    with session() as s:
+        assert s.scalar(select(func.count()).select_from(Lead)) == 1
+        assert s.scalar(select(func.count()).select_from(InboundMessage)) == 2
+        assert sorted(s.get(Lead, id1).sources) == ["instagram", "website"]
+        assert s.get(Contact, s.get(Lead, id1).contact_id).phone == "+919876543210"
 
 
 def test_status_machine_enforced():

@@ -12,9 +12,9 @@ os.environ["DELIVERY_MODE"] = "log"
 @pytest.fixture(autouse=True)
 def fresh_db(tmp_path):
     from app.config import get_settings
-    from app.crm import store
+    from app.crm import db
     get_settings.cache_clear()
-    store.init_db(f"sqlite:///{tmp_path / 'test.db'}")
+    db.init_db(f"sqlite:///{tmp_path / 'test.db'}")
     yield
 
 
