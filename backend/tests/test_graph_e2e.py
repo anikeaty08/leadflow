@@ -140,3 +140,30 @@ def test_contactless_escalation_has_no_failed_delivery_noise():
     submit(from_website(web_form("w1", "Interested in your services, please call me back", name="Call Me")))
     with session() as s:
         assert s.scalar(select(func.count()).select_from(ErrorItem)) == 0
+
+
+def hot_lead_with_offer():
+    lid, _, r = submit(from_telegram({"update_id": 10, "message": {"date": 1766000000, "chat": {"id": 91}, "from": {"first_name": "Asha"},
+                                      "text": "I run a gym in Pune, need an online store live in 3 weeks, budget 3 lakh."}}))
+    assert r["route"] == "book_meeting" and sent(lid) == ["hot_offer_slots"]
+    return lid
+
+
+def test_free_text_reply_to_offer_goes_to_a_human_not_invented_availability():
+    lid = hot_lead_with_offer()
+    ingest(from_telegram({"update_id": 11, "message": {"date": 1766000100, "chat": {"id": 91}, "from": {"first_name": "Asha"},
+                          "text": "tue 22 dec 12 pm works ?"}}))
+    out = runner.process(lid)
+    assert out["action"] == "handover"
+    with session() as s:
+        assert s.get(Lead, lid).status == "handed_over"
+        assert s.scalar(select(func.count()).select_from(HumanReview).where(HumanReview.lead_id == lid)) == 1
+    assert sent(lid) == ["hot_offer_slots", "handover_ack"]          # told a person will confirm; no time promised
+
+
+def test_stop_reply_to_offer_still_opts_out():
+    lid = hot_lead_with_offer()
+    ingest(from_telegram({"update_id": 12, "message": {"date": 1766000100, "chat": {"id": 91}, "from": {"first_name": "Asha"}, "text": "STOP"}}))
+    runner.process(lid)
+    with session() as s:
+        assert s.get(Lead, lid).status == "opted_out"
