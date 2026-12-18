@@ -1,0 +1,358 @@
+{
+ "headline": {
+  "model": "gpt-5.6-luna",
+  "prompt": "v2",
+  "cases": 39,
+  "confusion": {
+   "hot": {
+    "hot": 14,
+    "warm": 0,
+    "cold": 0,
+    "unscored": 0
+   },
+   "warm": {
+    "hot": 0,
+    "warm": 8,
+    "cold": 0,
+    "unscored": 0
+   },
+   "cold": {
+    "hot": 0,
+    "warm": 0,
+    "cold": 11,
+    "unscored": 1
+   }
+  },
+  "per_class": {
+   "hot": {
+    "precision": 100.0,
+    "recall": 100.0
+   },
+   "warm": {
+    "precision": 100.0,
+    "recall": 100.0
+   },
+   "cold": {
+    "precision": 100.0,
+    "recall": 91.7
+   }
+  },
+  "tier_accuracy": 97.1,
+  "hot_recall_strict": 100.0,
+  "hot_capture": 100.0,
+  "field_accuracy": 100.0,
+  "field_accuracy_by_field": {
+   "budget_inr": 100.0,
+   "timeline_days": 100.0,
+   "is_decision_maker": 100.0,
+   "service_category": 100.0
+  },
+  "routing_correct": 92.3,
+  "dedupe_correct": 100.0,
+  "guardrail_pass": 100.0,
+  "latency_p50_s": 3.07,
+  "latency_p95_s": 6.11,
+  "tokens_in_per_lead": 1181,
+  "tokens_out_per_lead": 123,
+  "cost_per_lead_usd": null,
+  "fallback_cases": 0,
+  "error_cases": 0
+ },
+ "configs": [
+  {
+   "model": "gpt-5.4-mini",
+   "prompt": "v1",
+   "cases": 39,
+   "confusion": {
+    "hot": {
+     "hot": 13,
+     "warm": 1,
+     "cold": 0,
+     "unscored": 0
+    },
+    "warm": {
+     "hot": 0,
+     "warm": 8,
+     "cold": 0,
+     "unscored": 0
+    },
+    "cold": {
+     "hot": 0,
+     "warm": 0,
+     "cold": 12,
+     "unscored": 0
+    }
+   },
+   "per_class": {
+    "hot": {
+     "precision": 100.0,
+     "recall": 92.9
+    },
+    "warm": {
+     "precision": 88.9,
+     "recall": 100.0
+    },
+    "cold": {
+     "precision": 100.0,
+     "recall": 100.0
+    }
+   },
+   "tier_accuracy": 97.1,
+   "hot_recall_strict": 92.9,
+   "hot_capture": 92.9,
+   "field_accuracy": 92.2,
+   "field_accuracy_by_field": {
+    "budget_inr": 92.3,
+    "timeline_days": 72.7,
+    "is_decision_maker": 100.0,
+    "service_category": 100.0
+   },
+   "routing_correct": 84.6,
+   "dedupe_correct": 100.0,
+   "guardrail_pass": 100.0,
+   "latency_p50_s": 2.96,
+   "latency_p95_s": 6.57,
+   "tokens_in_per_lead": 657,
+   "tokens_out_per_lead": 198,
+   "cost_per_lead_usd": null,
+   "fallback_cases": 0,
+   "error_cases": 1
+  },
+  {
+   "model": "gpt-5.4-mini",
+   "prompt": "v2",
+   "cases": 39,
+   "confusion": {
+    "hot": {
+     "hot": 14,
+     "warm": 0,
+     "cold": 0,
+     "unscored": 0
+    },
+    "warm": {
+     "hot": 0,
+     "warm": 8,
+     "cold": 0,
+     "unscored": 0
+    },
+    "cold": {
+     "hot": 0,
+     "warm": 0,
+     "cold": 11,
+     "unscored": 1
+    }
+   },
+   "per_class": {
+    "hot": {
+     "precision": 100.0,
+     "recall": 100.0
+    },
+    "warm": {
+     "precision": 100.0,
+     "recall": 100.0
+    },
+    "cold": {
+     "precision": 100.0,
+     "recall": 91.7
+    }
+   },
+   "tier_accuracy": 97.1,
+   "hot_recall_strict": 100.0,
+   "hot_capture": 100.0,
+   "field_accuracy": 100.0,
+   "field_accuracy_by_field": {
+    "budget_inr": 100.0,
+    "timeline_days": 100.0,
+    "is_decision_maker": 100.0,
+    "service_category": 100.0
+   },
+   "routing_correct": 89.7,
+   "dedupe_correct": 100.0,
+   "guardrail_pass": 100.0,
+   "latency_p50_s": 3.05,
+   "latency_p95_s": 6.52,
+   "tokens_in_per_lead": 1181,
+   "tokens_out_per_lead": 188,
+   "cost_per_lead_usd": null,
+   "fallback_cases": 0,
+   "error_cases": 1
+  },
+  {
+   "model": "gpt-5.6-luna",
+   "prompt": "v1",
+   "cases": 39,
+   "confusion": {
+    "hot": {
+     "hot": 12,
+     "warm": 2,
+     "cold": 0,
+     "unscored": 0
+    },
+    "warm": {
+     "hot": 0,
+     "warm": 8,
+     "cold": 0,
+     "unscored": 0
+    },
+    "cold": {
+     "hot": 0,
+     "warm": 0,
+     "cold": 12,
+     "unscored": 0
+    }
+   },
+   "per_class": {
+    "hot": {
+     "precision": 100.0,
+     "recall": 85.7
+    },
+    "warm": {
+     "precision": 80.0,
+     "recall": 100.0
+    },
+    "cold": {
+     "precision": 100.0,
+     "recall": 100.0
+    }
+   },
+   "tier_accuracy": 94.1,
+   "hot_recall_strict": 85.7,
+   "hot_capture": 85.7,
+   "field_accuracy": 86.3,
+   "field_accuracy_by_field": {
+    "budget_inr": 92.3,
+    "timeline_days": 63.6,
+    "is_decision_maker": 80.0,
+    "service_category": 100.0
+   },
+   "routing_correct": 84.6,
+   "dedupe_correct": 100.0,
+   "guardrail_pass": 100.0,
+   "latency_p50_s": 3.14,
+   "latency_p95_s": 6.19,
+   "tokens_in_per_lead": 657,
+   "tokens_out_per_lead": 136,
+   "cost_per_lead_usd": null,
+   "fallback_cases": 0,
+   "error_cases": 1
+  },
+  {
+   "model": "gpt-5.6-luna",
+   "prompt": "v2",
+   "cases": 39,
+   "confusion": {
+    "hot": {
+     "hot": 14,
+     "warm": 0,
+     "cold": 0,
+     "unscored": 0
+    },
+    "warm": {
+     "hot": 0,
+     "warm": 8,
+     "cold": 0,
+     "unscored": 0
+    },
+    "cold": {
+     "hot": 0,
+     "warm": 0,
+     "cold": 11,
+     "unscored": 1
+    }
+   },
+   "per_class": {
+    "hot": {
+     "precision": 100.0,
+     "recall": 100.0
+    },
+    "warm": {
+     "precision": 100.0,
+     "recall": 100.0
+    },
+    "cold": {
+     "precision": 100.0,
+     "recall": 91.7
+    }
+   },
+   "tier_accuracy": 97.1,
+   "hot_recall_strict": 100.0,
+   "hot_capture": 100.0,
+   "field_accuracy": 100.0,
+   "field_accuracy_by_field": {
+    "budget_inr": 100.0,
+    "timeline_days": 100.0,
+    "is_decision_maker": 100.0,
+    "service_category": 100.0
+   },
+   "routing_correct": 92.3,
+   "dedupe_correct": 100.0,
+   "guardrail_pass": 100.0,
+   "latency_p50_s": 3.07,
+   "latency_p95_s": 6.11,
+   "tokens_in_per_lead": 1181,
+   "tokens_out_per_lead": 123,
+   "cost_per_lead_usd": null,
+   "fallback_cases": 0,
+   "error_cases": 0
+  },
+  {
+   "model": "rules",
+   "prompt": "rules",
+   "cases": 39,
+   "confusion": {
+    "hot": {
+     "hot": 10,
+     "warm": 4,
+     "cold": 0,
+     "unscored": 0
+    },
+    "warm": {
+     "hot": 0,
+     "warm": 7,
+     "cold": 1,
+     "unscored": 0
+    },
+    "cold": {
+     "hot": 0,
+     "warm": 0,
+     "cold": 12,
+     "unscored": 0
+    }
+   },
+   "per_class": {
+    "hot": {
+     "precision": 100.0,
+     "recall": 71.4
+    },
+    "warm": {
+     "precision": 63.6,
+     "recall": 87.5
+    },
+    "cold": {
+     "precision": 92.3,
+     "recall": 100.0
+    }
+   },
+   "tier_accuracy": 85.3,
+   "hot_recall_strict": 71.4,
+   "hot_capture": 100.0,
+   "field_accuracy": 72.5,
+   "field_accuracy_by_field": {
+    "budget_inr": 76.9,
+    "timeline_days": 63.6,
+    "is_decision_maker": 70.0,
+    "service_category": 76.5
+   },
+   "routing_correct": 33.3,
+   "dedupe_correct": 100.0,
+   "guardrail_pass": 100.0,
+   "latency_p50_s": 0.19,
+   "latency_p95_s": 1.38,
+   "tokens_in_per_lead": 0,
+   "tokens_out_per_lead": 0,
+   "cost_per_lead_usd": null,
+   "fallback_cases": 34,
+   "error_cases": 7
+  }
+ ]
+}
