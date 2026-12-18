@@ -8,6 +8,10 @@ from app.crm.activity import lead_text, log_event
 from app.crm.db import session
 from app.crm.models import InboundMessage, Lead
 from app.graph.build import get_graph
+from app.delivery import outbox, templates
+from app.graph.nodes.actions import _handover
+from app.graph.nodes.common import first_name, load
+from app.guards import guard
 from app.schemas import Status
 from sqlalchemy import select
 
@@ -37,6 +41,15 @@ def process(lead_id: str, *, on_update=None) -> dict:
     if status == Status.follow_up_sent.value and (c := booking.parse_choice(text)) and \
             (lead.clarification or {}).get("slots"):
         return {"action": "booked", **booking.confirm(lead_id, c)}
+    # any other reply to the offer ("does Tuesday 12 work?") needs a person: we never invent availability
+    if status == Status.follow_up_sent.value and (lead.clarification or {}).get("slots") and \
+            not (lead.clarification or {}).get("booked") and not is_waiting(lead_id):
+        g_ = guard.check(text)
+        if not (g_.opt_out or g_.sensitive or g_.injection):
+            _handover(lead_id, "lead replied to the meeting offer with their own time or question: a person should confirm")
+            _, c = load(lead_id)
+            outbox.deliver(lead_id, "handover_ack", templates.render("handover_ack", name=first_name(c)))
+            return {"action": "handover", "route": "human_review"}
     inp = Command(resume=text or True) if is_waiting(lead_id) else {"lead_id": lead_id, "trail": []}
     final = {}
     for chunk in g.stream(inp, cfg, stream_mode="updates"):
