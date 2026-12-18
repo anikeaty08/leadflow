@@ -1,20 +1,14 @@
-"""CRM persistence: SQLite locally, Postgres (Supabase/RDS) in production via DATABASE_URL."""
+"""ORM tables for the CRM. Works on SQLite (local) and Postgres (Supabase / RDS)."""
 from __future__ import annotations
 
-import hashlib
 import uuid
-from contextlib import contextmanager
 from datetime import datetime, timezone
 
 from sqlalchemy import (JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text,
-                        UniqueConstraint, create_engine, or_, select)
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+                        UniqueConstraint)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from app.config import get_settings
-from app.crm import status as sm
-from app.crm.pii import mask_obj, mask_text
-from app.schemas import LeadIn, Status
+from app.schemas import Status
 
 
 def now() -> datetime:
@@ -148,133 +142,3 @@ class HumanReview(Base):
     note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-
-
-# ------------------------------------------------------------------ engine
-
-_engine = None
-_Session: sessionmaker | None = None
-
-
-def init_db(url: str | None = None):
-    global _engine, _Session
-    url = url or get_settings().database_url
-    kw = {"connect_args": {"check_same_thread": False}} if url.startswith("sqlite") else {"pool_pre_ping": True}
-    _engine = create_engine(url, **kw)
-    Base.metadata.create_all(_engine)
-    _Session = sessionmaker(_engine, expire_on_commit=False)
-    return _engine
-
-
-@contextmanager
-def session() -> Session:
-    if _Session is None:
-        init_db()
-    s = _Session()
-    try:
-        yield s
-        s.commit()
-    except Exception:
-        s.rollback()
-        raise
-    finally:
-        s.close()
-
-
-# ------------------------------------------------------------------ operations
-
-def receipt_key(lead: LeadIn) -> str:
-    return hashlib.sha256(f"{lead.source.value}:{lead.external_id}".encode()).hexdigest()
-
-
-def find_contact(s: Session, lead: LeadIn) -> Contact | None:
-    conds = []
-    if lead.email:
-        conds.append(Contact.email == lead.email)
-    if lead.phone:
-        conds.append(Contact.phone == lead.phone)
-    if lead.instagram_handle:
-        conds.append(Contact.instagram_handle == lead.instagram_handle)
-    if lead.telegram_chat_id:
-        conds.append(Contact.telegram_chat_id == lead.telegram_chat_id)
-    if not conds:
-        return None
-    return s.scalars(select(Contact).where(or_(*conds)).order_by(Contact.created_at)).first()
-
-
-def ingest(lead: LeadIn) -> tuple[str | None, str]:
-    """Idempotent, de-duplicating write of an inbound lead.
-
-    Returns (lead_id, outcome) with outcome in: created | merged | duplicate_webhook.
-    """
-    key = receipt_key(lead)
-    with session() as s:
-        if s.get(WebhookReceipt, key):
-            return s.get(WebhookReceipt, key).lead_id, "duplicate_webhook"
-        contact = find_contact(s, lead)
-        outcome = "merged"
-        if contact is None:
-            contact = Contact(name=lead.name, email=lead.email, phone=lead.phone,
-                              instagram_handle=lead.instagram_handle,
-                              telegram_chat_id=lead.telegram_chat_id, company=lead.company)
-            s.add(contact)
-            s.flush()
-            outcome = "created"
-        else:  # fill identifiers we did not have yet
-            for f in ("name", "email", "phone", "instagram_handle", "telegram_chat_id", "company"):
-                if not getattr(contact, f) and getattr(lead, f):
-                    setattr(contact, f, getattr(lead, f))
-        rec = s.scalars(select(Lead).where(Lead.contact_id == contact.id)
-                        .order_by(Lead.created_at.desc())).first()
-        if rec is None:
-            rec = Lead(contact_id=contact.id, sources=[lead.source.value])
-            s.add(rec)
-            s.flush()
-            outcome = "created"
-        elif lead.source.value not in rec.sources:
-            rec.sources = [*rec.sources, lead.source.value]
-        s.add(InboundMessage(lead_id=rec.id, source=lead.source.value,
-                             channel_detail=lead.channel_detail, text=lead.message,
-                             received_at=lead.received_at))
-        s.add(Event(lead_id=rec.id, kind="captured" if outcome == "created" else "merged",
-                    detail={"source": lead.source.value, "channel": lead.channel_detail}))
-        s.add(WebhookReceipt(key=key, lead_id=rec.id))
-        try:
-            s.flush()
-        except IntegrityError:  # concurrent duplicate webhook won the race
-            s.rollback()
-            return None, "duplicate_webhook"
-        return rec.id, outcome
-
-
-def transition(s: Session, lead: Lead, target: Status, why: str = "") -> None:
-    """The only way status changes. Raises InvalidTransition."""
-    if lead.status == target.value:
-        return
-    sm.check(lead.status, target)
-    s.add(Event(lead_id=lead.id, kind="status", detail={"from": lead.status, "to": target.value, "why": why}))
-    lead.status = target.value
-
-
-def log_event(s: Session, lead_id: str, kind: str, **detail) -> None:
-    s.add(Event(lead_id=lead_id, kind=kind, detail=mask_obj(detail)))
-
-
-def audit(s: Session, lead_id: str | None, node: str, *, input=None, output=None, decision=None,
-          action=None, model=None, prompt_version=None, latency_ms=None, tokens_in=None,
-          tokens_out=None) -> None:
-    s.add(AuditLog(lead_id=lead_id, node=node, input=mask_obj(input or {}), output=mask_obj(output or {}),
-                   decision=decision, action=action, model=model, prompt_version=prompt_version,
-                   latency_ms=latency_ms, tokens_in=tokens_in, tokens_out=tokens_out))
-
-
-def push_error(lead_id: str | None, stage: str, error: Exception | str, payload: dict | None = None) -> None:
-    with session() as s:
-        s.add(ErrorItem(lead_id=lead_id, stage=stage, error=mask_text(str(error))[:2000],
-                        payload=mask_obj(payload or {})))
-
-
-def lead_text(s: Session, lead_id: str) -> str:
-    msgs = s.scalars(select(InboundMessage).where(InboundMessage.lead_id == lead_id)
-                     .order_by(InboundMessage.received_at)).all()
-    return "\n---\n".join(m.text for m in msgs)
