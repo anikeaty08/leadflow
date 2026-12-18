@@ -65,6 +65,7 @@ class InboundMessage(Base):
     channel_detail: Mapped[str | None] = mapped_column(String(20))
     text: Mapped[str] = mapped_column(Text)
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)   # tiebreak equal timestamps
 
 
 class WebhookReceipt(Base):
