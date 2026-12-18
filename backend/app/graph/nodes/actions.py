@@ -1,9 +1,12 @@
 """Action agents: booking, follow-up, nurture/park, handover, opt-out."""
 from app.booking import slots as sl
+from types import SimpleNamespace
+
 from app.crm.activity import audit, log_event, transition
 from app.crm.db import session
 from app.crm.models import Contact, HumanReview, Lead
 from app.delivery import outbox, templates
+from app.delivery.senders import pick_channel
 from app.graph.nodes.common import first_name, load
 from app.schemas import Extraction, Status
 
@@ -16,19 +19,27 @@ def _handover(lid: str, reason: str, priority: str = "normal"):
     with session() as s:
         s.add(HumanReview(lead_id=lid, reason=reason[:200], priority=priority))
         row = s.get(Lead, lid)
-        row.owner = "human"
+        row.owner, row.route = "human", "human_review"
         transition(s, row, Status.handed_over, reason)
         audit(s, lid, "handover", decision=reason, action=f"priority={priority}")
+
+
+def _unreachable(c: dict) -> bool:
+    """No channel we can message (e.g. phone number only): a person should call instead of us retrying."""
+    return pick_channel(SimpleNamespace(**c)) == "none"
 
 
 def booking_agent(state):
     lid = state["lead_id"]
     _, c = load(lid)
+    if _unreachable(c):
+        _handover(lid, "hot lead is phone-only (no messaging channel): call them", "urgent")
+        return {"route": "human_review", "trail": ["book:no_channel->handover"]}
     slots = sl.next_slots(3)
     lines = "\n".join(f"{i}) {sl.label(d)}" for i, d in enumerate(slots, 1))
     res = outbox.deliver(lid, "hot_offer_slots", templates.render(
         "hot_offer_slots", name=first_name(c), need=_need(state)[:60], slots=lines))
-    if res in ("failed", "blocked_limit") or not (c["email"] or c["telegram_chat_id"] or c["instagram_handle"]):
+    if res in ("failed", "blocked_limit"):
         _handover(lid, f"hot lead: could not reach automatically ({res})", "urgent")
         return {"route": "human_review", "trail": [f"book:{res}->handover"]}
     with session() as s:
@@ -42,6 +53,9 @@ def booking_agent(state):
 def followup_agent(state):
     lid = state["lead_id"]
     _, c = load(lid)
+    if _unreachable(c):
+        _handover(lid, "warm lead is phone-only (no messaging channel): call them")
+        return {"route": "human_review", "trail": ["followup:no_channel->handover"]}
     res = outbox.deliver(lid, "warm_followup", templates.render("warm_followup", name=first_name(c), need=_need(state)[:60]))
     if res == "failed":
         _handover(lid, "warm follow-up delivery failed")
@@ -74,8 +88,8 @@ def handover_agent(state):
     urgent = reason.startswith("sensitive")
     _handover(lid, reason, "urgent" if urgent else "normal")
     kind = (state.get("guard") or {}).get("sensitive_kind")
-    if kind not in ("abuse", "legal"):                     # never trade words with abuse / legal threats
-        _, c = load(lid)
+    _, c = load(lid)
+    if kind not in ("abuse", "legal") and not _unreachable(c):   # never answer abuse/legal threats; skip unreachable contacts
         outbox.deliver(lid, "handover_ack", templates.render("handover_ack", name=first_name(c)))
     return {"route": "human_review", "trail": ["handover"]}
 
@@ -88,6 +102,6 @@ def opt_out_agent(state):
         s.get(Contact, c["id"]).opted_out = True
         row = s.get(Lead, lid)
         transition(s, row, Status.opted_out, "lead asked to stop")
-        row.owner = "none"
+        row.owner, row.route = "none", "opted_out"
         audit(s, lid, "opt_out", decision="opted_out", action="ack sent, automation disabled")
     return {"route": "opted_out", "trail": ["opt_out"]}

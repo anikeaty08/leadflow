@@ -20,3 +20,5 @@ docs/diagrams/*.py
 eval/runs/
 .DS_Store
 Thumbs.db
+*.db-shm
+*.db-wal
