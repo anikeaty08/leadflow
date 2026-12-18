@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import ScoreBars from "@/components/ScoreBars";
 import Tier from "@/components/Tier";
 import { get } from "@/lib/api";
+import Chat from "@/components/Chat";
 import { ago, label, nameOf } from "@/lib/format";
 
 const FIELDS = [["need", "Need"], ["service_category", "Category"], ["budget_inr", "Budget (₹)"], ["timeline_days", "Timeline (days)"], ["is_decision_maker", "Decision-maker"],
@@ -43,9 +44,7 @@ export default function LeadDetail() {
         <div className="card">
           <div className="eyebrow">Conversation</div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            {d.messages.map((m, i) => <div key={"i" + i} className="bubble in">{m.text}<div className="faint" style={{ fontSize: ".7rem" }}>{m.source} · {m.channel}</div></div>)}
-            {d.outbox.map((o, i) => <div key={"o" + i} className="bubble out">{o.body}<div style={{ fontSize: ".7rem", opacity: 0.6 }}>{o.template} · {o.channel} · {o.status}</div></div>)}
-            {!d.messages.length && <div className="empty">No messages.</div>}
+            <Chat lead={d} />
           </div>
         </div>
         <div className="card">

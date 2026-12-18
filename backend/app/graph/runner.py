@@ -3,11 +3,11 @@ from __future__ import annotations
 
 from langgraph.types import Command
 
-from app.booking import service as booking
 from app.crm.activity import lead_text, log_event
 from app.crm.db import session
 from app.crm.models import InboundMessage, Lead
 from app.graph.build import get_graph
+from app.graph import converse
 from app.schemas import Status
 from sqlalchemy import select
 
@@ -33,10 +33,9 @@ def process(lead_id: str, *, on_update=None) -> dict:
         last = s.scalars(select(InboundMessage).where(InboundMessage.lead_id == lead_id)
                          .order_by(InboundMessage.received_at.desc(), InboundMessage.created_at.desc())).first()
         text = last.text if last else ""
-    # a reply to the slot offer books the meeting directly
-    if status == Status.follow_up_sent.value and (c := booking.parse_choice(text)) and \
-            (lead.clarification or {}).get("slots"):
-        return {"action": "booked", **booking.confirm(lead_id, c)}
+    # a reply to an offer we already made: book it, re-offer, answer an approved question, or hand over
+    if not is_waiting(lead_id) and (res := converse.handle(lead_id, text)) is not None:
+        return res
     inp = Command(resume=text or True) if is_waiting(lead_id) else {"lead_id": lead_id, "trail": []}
     final = {}
     for chunk in g.stream(inp, cfg, stream_mode="updates"):

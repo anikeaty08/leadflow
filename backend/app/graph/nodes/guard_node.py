@@ -3,7 +3,7 @@ from app.crm.activity import audit, log_event, transition
 from app.crm.db import session
 from app.crm.models import Lead
 from app.crm import ingest as _ingest  # noqa: F401  (keeps import order explicit)
-from app.crm.activity import lead_text
+from app.crm.activity import latest_text, lead_text
 from app.graph.nodes.common import load
 from app.guards import guard
 from app.schemas import Status
@@ -14,14 +14,20 @@ TERMINAL_FOR_AUTOMATION = (Status.handed_over.value, Status.meeting_booked.value
 def guard_node(state):
     lid = state["lead_id"]
     lead, _ = load(lid)
-    if lead["status"] in TERMINAL_FOR_AUTOMATION:
+    with session() as s_:
+        wants_out = guard.check(latest_text(s_, lid)).opt_out
+    if lead["status"] in TERMINAL_FOR_AUTOMATION and not (wants_out and lead["status"] != Status.opted_out.value):
         with session() as s:
             log_event(s, lid, "message_received_no_automation", status=lead["status"])
             audit(s, lid, "guard", decision="noop", action=f"status={lead['status']}")
         return {"route": "noop", "trail": ["guard:noop"]}
     with session() as s:
-        text = lead_text(s, lid)
+        text, latest = lead_text(s, lid), latest_text(s, lid)
     g = guard.check(text)
+    latest_g = guard.check(latest)                 # "STOP" must work no matter how long the thread already is
+    if latest_g.opt_out:
+        g.opt_out = True
+        g.matched = sorted(set(g.matched) | set(latest_g.matched))
     with session() as s:
         row = s.get(Lead, lid)
         flags = set(row.flags or [])
