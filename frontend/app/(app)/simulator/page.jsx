@@ -28,20 +28,15 @@ export default function DemoChat() {
   const [visited, setVisited] = useState([]), [active, setActive] = useState(null), [final, setFinal] = useState(null), [log, setLog] = useState([]);
   const me = useRef(null), leadId = useRef(null), pending = useRef([]), box = useRef(null), sent = useRef(new Set());
 
-  // a stable "visitor" identity for this browser tab, so every message lands on the same lead
-  useEffect(() => {
-    me.current = JSON.parse(sessionStorage.getItem("lf_demo") || "null") || { id: rid(), name: "" };
-    sessionStorage.setItem("lf_demo", JSON.stringify(me.current));
-    leadId.current = sessionStorage.getItem("lf_demo_lead");
-    if (leadId.current) refresh();
-  }, []);                                                       // eslint-disable-line react-hooks/exhaustive-deps
+  // every visit is a brand-new visitor (new identity, empty chat); "New chat" starts another one without reloading
+  useEffect(() => { me.current = { id: rid(), name: "" }; leadId.current = null; }, []);
 
   const refresh = () => get(`/api/leads/${leadId.current}`).then(setLead).catch(() => {});
   useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" }); }, [lead, typing, pending.current.length]);
 
   useStream((e) => {
     // only react to this visitor's own messages (matched by the message id we sent), never someone else's chat
-    if (e.kind === "captured" && sent.current.has(e.ext) && !leadId.current) { leadId.current = e.lead_id; sessionStorage.setItem("lf_demo_lead", e.lead_id); }
+    if (e.kind === "captured" && sent.current.has(e.ext) && !leadId.current) { leadId.current = e.lead_id; }
     if (!leadId.current || e.lead_id !== leadId.current) return;
     const stamp = (t) => setLog((p) => [...p.slice(-30), t]);
     if (e.kind === "captured") stamp(`captured via ${e.source} (${e.outcome})`);
@@ -70,7 +65,7 @@ export default function DemoChat() {
     catch (e) { setTyping(false); setErr(String(e.message).includes("429") ? "Demo limit reached. Please wait a few minutes and try again." : "Could not reach the API. Is the backend running?"); }
   };
 
-  const restart = () => { sessionStorage.removeItem("lf_demo"); sessionStorage.removeItem("lf_demo_lead"); me.current = { id: rid(), name: "" }; sessionStorage.setItem("lf_demo", JSON.stringify(me.current)); leadId.current = null; setLead(null); setLog([]); setVisited([]); setFinal(null); setErr(""); };
+  const restart = () => { me.current = { id: rid(), name: "" }; leadId.current = null; setLead(null); setLog([]); setVisited([]); setFinal(null); setErr(""); };
   const started = !!lead?.messages?.length;
 
   return (
