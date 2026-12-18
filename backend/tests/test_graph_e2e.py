@@ -149,21 +149,64 @@ def hot_lead_with_offer():
     return lid
 
 
-def test_free_text_reply_to_offer_goes_to_a_human_not_invented_availability():
-    lid = hot_lead_with_offer()
-    ingest(from_telegram({"update_id": 11, "message": {"date": 1766000100, "chat": {"id": 91}, "from": {"first_name": "Asha"},
-                          "text": "tue 22 dec 12 pm works ?"}}))
-    out = runner.process(lid)
-    assert out["action"] == "handover"
-    with session() as s:
-        assert s.get(Lead, lid).status == "handed_over"
-        assert s.scalar(select(func.count()).select_from(HumanReview).where(HumanReview.lead_id == lid)) == 1
-    assert sent(lid) == ["hot_offer_slots", "handover_ack"]          # told a person will confirm; no time promised
-
-
 def test_stop_reply_to_offer_still_opts_out():
     lid = hot_lead_with_offer()
     ingest(from_telegram({"update_id": 12, "message": {"date": 1766000100, "chat": {"id": 91}, "from": {"first_name": "Asha"}, "text": "STOP"}}))
     runner.process(lid)
     with session() as s:
         assert s.get(Lead, lid).status == "opted_out"
+
+
+from datetime import datetime  # noqa: E402
+
+from app.booking.slots import IST  # noqa: E402
+from app.graph import converse  # noqa: E402
+from app.llm import reply  # noqa: E402
+
+NOW = datetime(2026, 12, 18, 12, 30, tzinfo=IST)           # a Friday
+
+
+def status_of(lid):
+    with session() as s:
+        return s.get(Lead, lid).status
+
+
+def test_lead_proposes_a_valid_time_and_it_is_booked():
+    lid = hot_lead_with_offer()
+    out = converse.handle(lid, "tue 22 dec 12 pm works ?", NOW)
+    assert out["action"] == "booked" and status_of(lid) == "meeting_booked"
+    assert sent(lid) == ["hot_offer_slots", "hot_confirm"]
+
+
+def test_proposed_time_outside_hours_gets_valid_slots_not_a_yes():
+    lid = hot_lead_with_offer()
+    out = converse.handle(lid, "sat 19 dec 11 am?", NOW)
+    assert out == {"action": "re_offered", "reason": "weekend"} and status_of(lid) == "follow_up_sent"
+    assert sent(lid) == ["hot_offer_slots", "hot_time_retry"]
+    # and a later valid pick from the new offer books
+    assert converse.handle(lid, "2", NOW)["action"] == "booked"
+
+
+def test_lead_question_is_answered_from_approved_text_only(monkeypatch):
+    monkeypatch.setattr(reply, "interpret", lambda *a, **k: reply.ReplyIntent(intent="faq", faq_id="pricing"))
+    lid = hot_lead_with_offer()
+    out = converse.handle(lid, "how much will this cost?", NOW)
+    assert out["action"] == "answered" and status_of(lid) == "follow_up_sent"
+    with session() as s:
+        body = s.scalars(select(OutboxMessage.body).where(OutboxMessage.template_id == "faq_answer")).one()
+    assert "scope" in body and "reply with 1, 2 or 3" in body and "\u20b9" not in body      # approved wording, no invented price
+
+
+def test_unanswerable_reply_goes_to_a_human():
+    lid = hot_lead_with_offer()
+    out = converse.handle(lid, "can you guarantee we will rank first on google?", NOW)
+    assert out["action"] == "handover" and status_of(lid) == "handed_over"
+    assert sent(lid) == ["hot_offer_slots", "handover_ack"]
+
+
+def test_stop_after_handover_still_opts_out():
+    lid = hot_lead_with_offer()
+    converse.handle(lid, "can you guarantee we will rank first on google?", NOW)
+    ingest(from_telegram({"update_id": 13, "message": {"date": 1766000200, "chat": {"id": 91}, "from": {"first_name": "Asha"}, "text": "STOP"}}))
+    runner.process(lid)
+    assert status_of(lid) == "opted_out"
