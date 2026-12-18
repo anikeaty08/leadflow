@@ -18,6 +18,8 @@ const STARTERS = [
 ];
 const REPLIES = ["2", "how much does it cost?", "tue 22 dec 12 pm works?", "can we do saturday 11am?", "what services do you offer?", "STOP"];
 
+// replies handled by the conversation agent have no graph steps; light the node that matches the outcome
+const OUTCOME_NODE = { booked: "book_meeting", re_offered: "book_meeting", answered: "follow_up", handover: "handover", opted_out: "opt_out" };
 const rid = () => Math.random().toString(36).slice(2, 10);
 
 export default function DemoChat() {
@@ -45,7 +47,8 @@ export default function DemoChat() {
     if (e.kind === "captured") stamp(`captured via ${e.source} (${e.outcome})`);
     if (e.kind === "node") { setActive(e.node); setVisited((p) => [...new Set([...p, e.node])]); stamp(`${e.node}${e.route ? `  [route: ${e.route}]` : ""}`); }
     if (e.kind === "done" || e.kind === "error") {
-      setActive(null); setFinal(e.route || null); setTyping(false); pending.current = [];
+      const end = e.route || OUTCOME_NODE[e.action] || null;
+      setActive(null); setFinal(end); if (OUTCOME_NODE[e.action]) setVisited(["guard", OUTCOME_NODE[e.action]]); setTyping(false); pending.current = [];
       stamp(e.kind === "error" ? `error: ${e.error}` : `done (${e.action || "ok"})`);
       refresh();
     }
@@ -59,7 +62,7 @@ export default function DemoChat() {
     setLead((l) => ({ ...(l || { messages: [], outbox: [] }), messages: [...(l?.messages || []), { text: msg, source, channel: "demo", at: new Date().toISOString() }] }));
     const sub = rid() + rid(), mid = rid() + rid();
     sent.current.add(source === "instagram" ? mid : sub);
-    const name = me.current.name || "Demo visitor", email = `visitor-${me.current.id}@demo.leadflow.app`;
+    const name = me.current.name || undefined, email = `visitor-${me.current.id}@demo.leadflow.app`;
     const body = source === "instagram"
       ? { source, payload: { object: "instagram", entry: [{ id: "p", time: Date.now() / 1000, messaging: [{ sender: { id: "ig-" + me.current.id, username: `visitor_${me.current.id}` }, timestamp: Date.now(), message: { mid, text: msg } }] }] } }
       : { source, payload: { submission_id: sub, message: msg, name, email } };
