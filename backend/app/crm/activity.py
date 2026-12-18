@@ -40,5 +40,5 @@ def push_error(lead_id: str | None, stage: str, error: Exception | str, payload:
 
 def lead_text(s: Session, lead_id: str) -> str:
     msgs = s.scalars(select(InboundMessage).where(InboundMessage.lead_id == lead_id)
-                     .order_by(InboundMessage.received_at)).all()
+                     .order_by(InboundMessage.received_at, InboundMessage.created_at)).all()
     return "\n---\n".join(m.text for m in msgs)
