@@ -11,3 +11,9 @@ export function ago(iso) {
 }
 export const label = (s) => (s || "").replace(/_/g, " ");
 export const nameOf = (l) => l.contact?.name || l.contact?.instagram || "Unknown lead";
+
+// One chat thread: what the lead wrote and what we sent, in the order it happened.
+export const thread = (d) => [
+  ...d.messages.map((m, i) => ({ ...m, k: "i" + i, t: toMs(m.at) || 0 })),
+  ...d.outbox.map((o, i) => ({ ...o, k: "o" + i, out: true, t: toMs(o.sent_at) || Infinity })),
+].sort((x, y) => x.t - y.t);

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import Chat from "@/components/Chat";
 import FlowGraph from "@/components/FlowGraph";
 import ScoreBars from "@/components/ScoreBars";
 import Tier from "@/components/Tier";
@@ -12,7 +13,8 @@ export default function Console() {
   const [visited, setVisited] = useState([]), [active, setActive] = useState(null), [final, setFinal] = useState(null);
   const [log, setLog] = useState([]), [result, setResult] = useState(null), [busy, setBusy] = useState(false), [err, setErr] = useState("");
   const [custom, setCustom] = useState({ source: "website", message: "", name: "", email: "" });
-  const lead = useRef(null), waiting = useRef(false);
+  const lead = useRef(null), waiting = useRef(false), who = useRef(null);
+  const [reply, setReply] = useState("");
 
   useStream((e) => {
     if (e.kind === "captured" && waiting.current && !lead.current) { lead.current = e.lead_id; waiting.current = false; }
@@ -33,7 +35,18 @@ export default function Console() {
 
   const send = async (sample) => {
     setErr(""); setVisited([]); setActive(null); setFinal(null); setLog([]); setResult(null); lead.current = null; waiting.current = true; setBusy(true);
+    who.current = sample.source === "instagram" ? { ig: sample.payload.entry[0].messaging[0].sender } : { email: sample.payload?.email };
     try { await post("/api/simulate", sample); } catch { setErr("Could not reach the API. Is the backend running?"); setBusy(false); waiting.current = false; }
+  };
+  const sendReply = async (text) => {
+    if (!text.trim() || !lead.current) return;
+    setErr(""); setBusy(true); setReply(""); setLog((p) => [...p, `lead replies: "${text.slice(0, 40)}"`]); setVisited([]); setFinal(null);
+    const id = who.current || {};
+    const body = id.ig
+      ? { source: "instagram", payload: { object: "instagram", entry: [{ id: "p", time: Date.now() / 1000, messaging: [{ sender: id.ig, timestamp: Date.now(), message: { mid: "r" + Date.now(), text } }] }] } }
+      : { source: "website", payload: { submission_id: "r" + Date.now(), message: text, email: id.email } };
+    try { await post("/api/simulate", body); }
+    catch { setErr("Could not reach the API. Is the backend running?"); setBusy(false); }
   };
   const sendCustom = () => send({ source: custom.source, payload: custom.source === "instagram"
     ? { object: "instagram", entry: [{ id: "p", time: Date.now() / 1000, messaging: [{ sender: { id: "u1", username: custom.name || "tester" }, timestamp: Date.now(), message: { mid: "c" + Date.now(), text: custom.message } }] }] }
@@ -78,8 +91,15 @@ export default function Console() {
               </div>
               <p className="muted" style={{ margin: ".6rem 0 1rem" }}>{result.reason || "Escalated to a human before scoring."}</p>
               {result.points != null && <ScoreBars signals={result.signals} />}
-              {result.outbox.map((o, i) => <div key={i} className="bubble out" style={{ marginTop: ".8rem" }}>{o.body}<div style={{ fontSize: ".7rem", opacity: 0.6 }}>{o.template} · {o.channel} · {o.status}</div></div>)}
-              {!result.outbox.length && <p className="faint" style={{ marginTop: ".8rem" }}>No message was sent to this lead.</p>}
+              <div className="eyebrow" style={{ marginTop: "1.2rem" }}>Conversation</div>
+              <div style={{ display: "flex", flexDirection: "column" }}><Chat lead={result} /></div>
+              <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap", margin: ".8rem 0 .5rem" }}>
+                {["2", "tue 22 dec 12 pm works?", "how much does it cost?", "STOP"].map((q) => <button key={q} className="chip" disabled={busy} onClick={() => sendReply(q)}>{q}</button>)}
+              </div>
+              <form onSubmit={(e) => { e.preventDefault(); sendReply(reply); }} style={{ display: "flex", gap: ".5rem" }}>
+                <input placeholder="Reply as the lead, or ask a question…" value={reply} onChange={(e) => setReply(e.target.value)} />
+                <button className="btn" disabled={busy || !reply.trim()}>Send</button>
+              </form>
             </div>
           )}
         </div>

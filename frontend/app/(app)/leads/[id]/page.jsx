@@ -5,16 +5,11 @@ import { useEffect, useState } from "react";
 import ScoreBars from "@/components/ScoreBars";
 import Tier from "@/components/Tier";
 import { get } from "@/lib/api";
-import { ago, label, nameOf, toMs } from "@/lib/format";
+import Chat from "@/components/Chat";
+import { ago, label, nameOf } from "@/lib/format";
 
 const FIELDS = [["need", "Need"], ["service_category", "Category"], ["budget_inr", "Budget (₹)"], ["timeline_days", "Timeline (days)"], ["is_decision_maker", "Decision-maker"],
   ["company", "Company"], ["location", "Location"], ["language", "Language"], ["intent", "Intent"]];
-
-// One chat thread: what the lead wrote and what we sent, in the order it happened.
-const thread = (d) => [
-  ...d.messages.map((m, i) => ({ ...m, k: "i" + i, t: toMs(m.at) || 0 })),
-  ...d.outbox.map((o, i) => ({ ...o, k: "o" + i, out: true, t: toMs(o.sent_at) || Infinity })),
-].sort((x, y) => x.t - y.t);
 
 export default function LeadDetail() {
   const { id } = useParams();
@@ -49,10 +44,7 @@ export default function LeadDetail() {
         <div className="card">
           <div className="eyebrow">Conversation</div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            {thread(d).map((m) => m.out
-              ? <div key={m.k} className="bubble out">{m.body}<div style={{ fontSize: ".7rem", opacity: 0.6 }}>{m.template} · {m.channel} · {m.status}</div></div>
-              : <div key={m.k} className="bubble in">{m.text}<div className="faint" style={{ fontSize: ".7rem" }}>{m.source} · {m.channel}</div></div>)}
-            {!d.messages.length && <div className="empty">No messages.</div>}
+            <Chat lead={d} />
           </div>
         </div>
         <div className="card">
