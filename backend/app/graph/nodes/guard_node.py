@@ -14,7 +14,9 @@ TERMINAL_FOR_AUTOMATION = (Status.handed_over.value, Status.meeting_booked.value
 def guard_node(state):
     lid = state["lead_id"]
     lead, _ = load(lid)
-    if lead["status"] in TERMINAL_FOR_AUTOMATION:
+    with session() as s_:
+        wants_out = guard.check(latest_text(s_, lid)).opt_out
+    if lead["status"] in TERMINAL_FOR_AUTOMATION and not (wants_out and lead["status"] != Status.opted_out.value):
         with session() as s:
             log_event(s, lid, "message_received_no_automation", status=lead["status"])
             audit(s, lid, "guard", decision="noop", action=f"status={lead['status']}")
