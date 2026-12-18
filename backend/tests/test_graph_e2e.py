@@ -181,14 +181,14 @@ def test_lead_proposes_a_valid_time_and_it_is_booked():
 def test_proposed_time_outside_hours_gets_valid_slots_not_a_yes():
     lid = hot_lead_with_offer()
     out = converse.handle(lid, "sat 19 dec 11 am?", NOW)
-    assert out == {"action": "re_offered", "reason": "weekend"} and status_of(lid) == "follow_up_sent"
+    assert out["action"] == "re_offered" and out["reason"] == "weekend" and status_of(lid) == "follow_up_sent"
     assert sent(lid) == ["hot_offer_slots", "hot_time_retry"]
     # and a later valid pick from the new offer books
     assert converse.handle(lid, "2", NOW)["action"] == "booked"
 
 
 def test_lead_question_is_answered_from_approved_text_only(monkeypatch):
-    monkeypatch.setattr(reply, "interpret", lambda *a, **k: reply.ReplyIntent(intent="faq", faq_id="pricing"))
+    monkeypatch.setattr(reply, "decide", lambda *a, **k: [{"tool": "answer_faq", "args": {"faq_id": "pricing"}}])
     lid = hot_lead_with_offer()
     out = converse.handle(lid, "how much will this cost?", NOW)
     assert out["action"] == "answered" and status_of(lid) == "follow_up_sent"
@@ -210,3 +210,40 @@ def test_stop_after_handover_still_opts_out():
     ingest(from_telegram({"update_id": 13, "message": {"date": 1766000200, "chat": {"id": 91}, "from": {"first_name": "Asha"}, "text": "STOP"}}))
     runner.process(lid)
     assert status_of(lid) == "opted_out"
+
+
+def test_one_reply_can_answer_a_question_and_book(monkeypatch):
+    monkeypatch.setattr(reply, "decide", lambda *a, **k: [{"tool": "answer_faq", "args": {"faq_id": "process"}},
+                                                          {"tool": "book_slot", "args": {"slot_number": 1}}])
+    lid = hot_lead_with_offer()
+    out = converse.handle(lid, "2 sounds good, also how does the call work?", NOW)
+    assert out["action"] == "booked" and status_of(lid) == "meeting_booked"
+    assert sent(lid) == ["hot_offer_slots", "faq_answer", "hot_confirm"]
+
+
+def test_model_can_opt_a_lead_out_in_any_wording(monkeypatch):
+    monkeypatch.setattr(reply, "decide", lambda *a, **k: [{"tool": "stop_contacting", "args": {}}])
+    lid = hot_lead_with_offer()
+    converse.handle(lid, "bas ab aur nahi, shukriya", NOW)                  # no regex knows this phrasing
+    assert status_of(lid) == "opted_out"
+
+
+def test_abusive_or_legal_reply_is_escalated_without_any_answer(monkeypatch):
+    monkeypatch.setattr(reply, "decide", lambda *a, **k: [{"tool": "hand_to_human", "args": {"kind": "abuse"}}])
+    lid = hot_lead_with_offer()
+    converse.handle(lid, "you people are a joke", NOW)
+    assert status_of(lid) == "handed_over" and sent(lid) == ["hot_offer_slots"]
+
+
+def test_invalid_tool_arguments_never_reach_booking():
+    bad = [{"tool": "book_slot", "args": {"slot_number": 9}}, {"tool": "book_time", "args": {"start_iso_ist": "next thing"}},
+           {"tool": "answer_faq", "args": {"faq_id": "discount"}}, {"tool": "wire_money", "args": {}}]
+    assert reply._valid(bad, 3) == []
+
+
+def test_question_in_the_same_reply_is_answered_even_when_the_booking_comes_first(monkeypatch):
+    monkeypatch.setattr(reply, "decide", lambda *a, **k: [{"tool": "book_slot", "args": {"slot_number": 2}},
+                                                          {"tool": "answer_faq", "args": {"faq_id": "pricing"}}])
+    lid = hot_lead_with_offer()
+    converse.handle(lid, "2, and how much?", NOW)
+    assert sent(lid) == ["hot_offer_slots", "faq_answer", "hot_confirm"]
