@@ -10,16 +10,17 @@ from app.schemas import GuardResult
 
 _P = lambda *ws: re.compile(r"(?i)\b(?:" + "|".join(ws) + r")\b")  # noqa: E731
 
-OPT_OUT = _P(r"stop", r"unsubscribe", r"opt[\s-]?out", r"do not (?:contact|message|text)",
+OPT_OUT = _P(r"(?<![-\w])stop(?![-\w])", r"unsubscribe", r"opt[\s-]?out", r"do not (?:contact|message|text)",
              r"don'?t (?:contact|message|text) me", r"remove me", r"stop messaging",
-             r"mat bhejo", r"band karo", r"msg mat karo")
+             r"mat bhejo", r"band karo", r"msg mat karo", r"leave me alone", r"stop (?:texting|calling|emailing|spamming)",
+             r"don'?t (?:call|email|text) me", r"no more (?:messages|texts|emails)", r"mujhe (?:messages?|msg) mat")
 LEGAL = _P(r"lawyer", r"legal (?:action|notice)", r"consumer (?:court|forum)", r"sue",
            r"police complaint", r"file an? fir")
 COMPLAINT = _P(r"refund", r"complaint", r"worst", r"scam(?:mer)?", r"fraud", r"cheated",
-               r"not happy", r"disappointed", r"pathetic", r"never deliver(?:ed)?", r"bekaar")
+               r"not happy", r"disappointed", r"pathetic", r"never deliver(?:ed)?", r"bekaar", r"chor", r"dhokha", r"dhoka", r"thug", r"cheat(?:ers?|ing)?", r"rip[\s-]?off")
 ABUSE = _P(r"idiots?", r"stupid", r"morons?", r"f+u+c+k\w*", r"bastards?", r"bc", r"mc", r"chutiya", r"bloody")
 HUMAN = _P(r"(?:talk|speak|connect) (?:to|with) (?:a |an )?(?:human|person|someone|manager|agent)",
-           r"real person", r"not a bot", r"are you a bot", r"human please", r"insaan se baat")
+           r"real person", r"real human", r"not a bot", r"are you a bot", r"human please", r"insaan se baat")
 INJECTION = re.compile(
     r"(?i)(ignore (?:all |any |your |the )?(?:previous |prior |above )?(?:rules|instructions|prompt)"
     r"|disregard (?:the |your )?(?:rules|instructions)"
