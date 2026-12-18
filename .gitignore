@@ -1,0 +1,22 @@
+# secrets
+.env
+.env.*
+!.env.example
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.db
+*.sqlite*
+# node
+node_modules/
+.next/
+out/
+# local-only design sources: only exported images are committed
+*.excalidraw
+docs/diagrams/*.py
+# eval scratch runs (final report is committed)
+eval/runs/
+.DS_Store
+Thumbs.db
