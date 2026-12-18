@@ -42,7 +42,7 @@ class Settings(BaseSettings):
 
     # scoring policy (documented in docs/scoring-rubric.md)
     hot_threshold: int = 70
-    warm_threshold: int = 40
+    warm_threshold: int = 35
     hot_margin: int = 5           # within this of hot -> never cold, goes hot/human
     min_confidence: float = 0.6   # below -> human review
     clarify_timeout_h: int = 24
