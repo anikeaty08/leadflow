@@ -13,6 +13,10 @@ TEMPLATES: dict[str, str] = {
         "Which of these times suits you? Reply with 1, 2 or 3.\n{slots}"),
     "hot_confirm": "Confirmed, {name}. Your consultation is booked for {slot}.{link}",
     "hot_no_slot": "No problem, {name}. Reply with a day and time that works for you and a teammate will confirm it.",
+    "hot_time_retry": (
+        "Thanks, {name}. We can only meet on weekdays between 10:00 AM and 6:00 PM IST, with at least half a day's notice. "
+        "Would one of these work? Reply with 1, 2 or 3.\n{slots}"),
+    "faq_answer": "{answer} {next}",
     "warm_followup": (
         "Hi {name}, thanks for your interest in {need}. To point you to the right person, could you "
         "share your approximate budget and when you'd like to start? Reply STOP to opt out."),
@@ -34,6 +38,6 @@ def clean(v: str | None, default: str, limit: int = 60) -> str:
 
 def render(template_id: str, **slots: str) -> str:
     tpl = TEMPLATES[template_id]
-    safe = {k: (v if k in ("slots", "link", "questions", "slot") else clean(v, "there" if k == "name" else "your project"))
+    safe = {k: (v if k in ("slots", "link", "questions", "slot", "answer", "next") else clean(v, "there" if k == "name" else "your project"))
             for k, v in slots.items()}
     return tpl.format(**safe)
