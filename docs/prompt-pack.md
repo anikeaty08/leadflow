@@ -23,3 +23,11 @@ All prompts live in `backend/app/prompts/registry.py`. Every audit row stores `m
   tightest possible constraint is no free text at all.
 - *Why v2 won.* v1 left out timelines for "ASAP"/"nxt month" and sent a laptop-repair enquiry to nurture; v2's conversion rules and
   out-of-scope category fixed both (details in `eval/REPORT.md`).
+
+## Reply agent (tool calling)
+
+`backend/app/llm/reply.py`. After an offer, the lead's reply is read by the model, which must call tools: `book_slot(slot_number)`,
+`book_time(start_iso_ist)`, `answer_faq(faq_id)`, `decline()`, `stop_contacting()`, `hand_to_human(kind)`. The model gets the current time, the offered
+slots and the list of approved FAQ topics; it never writes text to the lead. Code validates every argument (slot in range, parseable time, known FAQ id), checks
+proposed times against working hours, and sends only templated or approved-FAQ text. Deterministic guards (opt-out, sensitive, injection) run first and win.
+If the model fails, a small rule-based reader takes over. Approved FAQ answers live in `backend/app/knowledge/faq.py`.
