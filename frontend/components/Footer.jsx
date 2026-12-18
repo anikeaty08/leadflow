@@ -11,7 +11,7 @@ export default function Footer() {
             <div className="brand"><span className="mark">L</span>Lead<span className="serif" style={{ fontSize: "1.25em", marginLeft: -4 }}>flow</span></div>
             <p className="muted" style={{ maxWidth: 320, marginTop: ".8rem", fontSize: ".9rem" }}>Capture, qualify, score and route every enquiry with LangGraph agents. People take over where judgement is needed.</p>
           </div>
-          <div><div className="eyebrow">Product</div>{[["/dashboard", "Dashboard"], ["/pipeline", "Pipeline"], ["/simulator", "Test console"], ["/faq", "FAQ"]].map(([h, t]) => <Link key={h} href={h} className="muted" style={{ display: "block", marginTop: ".5rem" }}>{t}</Link>)}</div>
+          <div><div className="eyebrow">Product</div>{[["/dashboard", "Dashboard"], ["/pipeline", "Pipeline"], ["/simulator", "Live demo"], ["/faq", "FAQ"]].map(([h, t]) => <Link key={h} href={h} className="muted" style={{ display: "block", marginTop: ".5rem" }}>{t}</Link>)}</div>
           <div><div className="eyebrow">Project</div>
             <a href={REPO} className="muted" style={{ display: "block", marginTop: ".5rem" }}>Source on GitHub</a>
             <a href={`${REPO}/blob/main/eval/REPORT.md`} className="muted" style={{ display: "block", marginTop: ".5rem" }}>Evaluation report</a>
