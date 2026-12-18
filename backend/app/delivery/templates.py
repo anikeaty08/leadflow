@@ -28,6 +28,7 @@ TEMPLATES: dict[str, str] = {
     "opt_out_ack": "You're unsubscribed and we won't message you again.",
 }
 
+_NO_NAME = re.compile(r",\s+there(?=[.!?])")
 _URL = re.compile(r"https?://\S+|www\.\S+", re.I)
 
 
@@ -40,4 +41,5 @@ def render(template_id: str, **slots: str) -> str:
     tpl = TEMPLATES[template_id]
     safe = {k: (v if k in ("slots", "link", "questions", "slot", "answer", "next") else clean(v, "there" if k == "name" else "your project"))
             for k, v in slots.items()}
-    return tpl.format(**safe)
+    out = tpl.format(**safe)
+    return _NO_NAME.sub("", out)               # "Thanks, there." reads badly when we do not know the name

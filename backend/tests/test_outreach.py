@@ -61,3 +61,10 @@ def test_slots_are_future_weekdays():
     slots = next_slots(3, datetime(2026, 12, 18, 10, 0, tzinfo=IST))   # a Friday
     assert all(s.weekday() < 5 for s in slots) and slots[0].date().isoformat() == "2026-12-21"
     assert "IST" in label(slots[0])
+
+
+def test_unnamed_lead_gets_natural_wording():
+    from app.delivery import templates
+    assert templates.render("hot_confirm", name="there", slot="Tue 22 Dec", link="").startswith("Confirmed. Your")
+    assert templates.render("hot_confirm", name="Priya", slot="Tue 22 Dec", link="").startswith("Confirmed, Priya.")
+    assert templates.render("warm_followup", name="there", need="a website").startswith("Hi there,")
