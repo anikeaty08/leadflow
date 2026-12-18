@@ -124,3 +124,19 @@ def test_audit_trail_records_every_stage():
     with session() as s:
         nodes = {a.node for a in s.scalars(select(AuditLog).where(AuditLog.lead_id == lid))}
     assert {"guard", "qualify", "score", "route"} <= nodes
+
+
+def test_phone_only_hot_lead_escalates_without_retry_noise():
+    lid, _, r = submit(from_website(web_form("w1", "I own the brand, need a website in 2 weeks, budget 3 lakh", name="Phone Only", phone="9876543210")))
+    assert r["route"] == "human_review" and sent(lid) == []
+    with session() as s:
+        hr = s.scalars(select(HumanReview)).one()
+        assert hr.priority == "urgent" and "phone-only" in hr.reason
+        assert s.scalar(select(func.count()).select_from(__import__("app.crm.models", fromlist=["ErrorItem"]).ErrorItem)) == 0
+
+
+def test_contactless_escalation_has_no_failed_delivery_noise():
+    from app.crm.models import ErrorItem
+    submit(from_website(web_form("w1", "Interested in your services, please call me back", name="Call Me")))
+    with session() as s:
+        assert s.scalar(select(func.count()).select_from(ErrorItem)) == 0
