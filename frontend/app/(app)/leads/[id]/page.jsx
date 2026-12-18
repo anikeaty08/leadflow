@@ -6,6 +6,7 @@ import ScoreBars from "@/components/ScoreBars";
 import Tier from "@/components/Tier";
 import { get } from "@/lib/api";
 import Chat from "@/components/Chat";
+import HumanReply from "@/components/HumanReply";
 import { ago, label, nameOf } from "@/lib/format";
 
 const FIELDS = [["need", "Need"], ["service_category", "Category"], ["budget_inr", "Budget (₹)"], ["timeline_days", "Timeline (days)"], ["is_decision_maker", "Decision-maker"],
@@ -45,6 +46,7 @@ export default function LeadDetail() {
           <div className="eyebrow">Conversation</div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <Chat lead={d} />
+            {["handed_over", "meeting_booked"].includes(d.status) && <HumanReply leadId={d.id} onSent={() => get(`/api/leads/${d.id}`).then(setD)} />}
           </div>
         </div>
         <div className="card">

@@ -2,12 +2,16 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import gsap from "gsap";
+import Chat from "@/components/Chat";
+import HumanReply from "@/components/HumanReply";
 import Tier from "@/components/Tier";
 import { get, post } from "@/lib/api";
 import { ago, nameOf } from "@/lib/format";
 
 function Item({ r, onDone }) {
-  const [note, setNote] = useState(""), [busy, setBusy] = useState(false);
+  const [note, setNote] = useState(""), [busy, setBusy] = useState(false), [detail, setDetail] = useState(null);
+  const loadDetail = useCallback(() => get(`/api/leads/${r.lead.id}`).then(setDetail).catch(() => {}), [r.lead.id]);
+  useEffect(() => { loadDetail(); }, [loadDetail]);
   const decide = async (tier, el) => {
     setBusy(true);
     await post(`/api/reviews/${r.id}/decide`, { tier, note: note || null, decided_by: "reviewer" });
@@ -23,10 +27,12 @@ function Item({ r, onDone }) {
       </div>
       <p style={{ margin: ".6rem 0 .2rem" }}><strong>Why it's here:</strong> <span className="muted">{r.reason}</span></p>
       <p className="muted" style={{ fontSize: ".86rem", marginBottom: ".9rem" }}>{l.reason || "Escalated before scoring."} <Link href={`/leads/${l.id}`} style={{ textDecoration: "underline" }}>Open lead</Link></p>
+      {detail && <div style={{ display: "flex", flexDirection: "column", maxHeight: 260, overflowY: "auto", marginBottom: ".4rem" }}><Chat lead={detail} /></div>}
+      <HumanReply leadId={l.id} onSent={loadDetail} />
+      <div className="eyebrow" style={{ margin: "1.1rem 0 .5rem" }}>Record your call on the AI's tier</div>
       <div style={{ display: "flex", gap: ".6rem", flexWrap: "wrap", alignItems: "center" }}>
         <input placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} style={{ flex: "1 1 220px" }} />
-        <span className="eyebrow">Your call</span>
-        {["hot", "warm", "cold"].map((t) => <button key={t} className="btn ghost sm" disabled={busy} onClick={(e) => decide(t, e.currentTarget)}>{t}</button>)}
+                {["hot", "warm", "cold"].map((t) => <button key={t} className="btn ghost sm" disabled={busy} onClick={(e) => decide(t, e.currentTarget)}>{t}</button>)}
       </div>
     </div>
   );
